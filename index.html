@@ -595,14 +595,14 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
           </div>
           <div class="g3" style="gap:10px; margin-bottom:16px;">
             <div class="metric"><div class="metric-label">Monthly sales</div><div class="metric-val blue">₹7.2L</div></div>
-            <div class="metric"><div class="metric-label">Net margin</div><div class="metric-val green">28%</div></div>
+            <div class="metric"><div class="metric-label">Net margin</div><div class="metric-val green">22%</div></div>
             <div class="metric"><div class="metric-label">Loan requested</div><div class="metric-val gold">₹5L</div></div>
           </div>
           <div class="g2" style="gap:10px;">
             <div class="field-group"><div class="field-label">Avg Q-Q growth</div><div class="field-val">+14%</div></div>
             <div class="field-group"><div class="field-label">Cash sales %</div><div class="field-val">35%</div></div>
             <div class="field-group"><div class="field-label">Loan purpose</div><div class="field-val">Refurbishment</div></div>
-            <div class="field-group"><div class="field-label">Tenure requested</div><div class="field-val">9 months</div></div>
+            <div class="field-group"><div class="field-label">Tenure requested</div><div class="field-val">24 months</div></div>
           </div>
         </div>
         <div class="card">
@@ -672,7 +672,6 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
           </div>
           <p style="font-size:13px;color:var(--text-2);line-height:1.65;margin-bottom:12px;">Traditional NBFCs rely on CIBIL alone — ignoring the fact that most HORECA owners have thin credit files. Our model weights outlet economics (60% combined) and real sales data, creating a truly market-fit score for small-format restaurants and cafés.</p>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span class="tag">No minimum CIBIL required</span>
             <span class="tag">Seasonal cash flow aware</span>
             <span class="tag">City-calibrated benchmarks</span>
             <span class="tag">FSA-verified inputs</span>
@@ -702,9 +701,9 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
           </div>
           <div class="g2" style="gap:10px; margin-bottom:14px;">
             <div class="metric"><div class="metric-label">Loan amount</div><div class="metric-val blue">₹5,00,000</div></div>
-            <div class="metric"><div class="metric-label">Daily EMI</div><div class="metric-val blue">₹1,852</div></div>
+            <div class="metric"><div class="metric-label">Daily EMI</div><div class="metric-val blue">₹833</div></div>
             <div class="metric"><div class="metric-label">Interest rate</div><div class="metric-val gold">19% p.a.</div></div>
-            <div class="metric"><div class="metric-label">Tenure</div><div class="metric-val" style="color:var(--text);">9 months</div></div>
+            <div class="metric"><div class="metric-label">Tenure</div><div class="metric-val" style="color:var(--text);">24 months</div></div>
           </div>
           <div style="background:rgba(245,166,35,0.06);border:1px solid rgba(245,166,35,0.15);border-radius:var(--radius);padding:12px 14px;font-size:12px;color:var(--text-2);line-height:1.6;">
             ⚡ <strong style="color:var(--gold);">Flexible EMI:</strong> Pre-pay on good days (weekends, festivals) to earn skip credits. Use skip credits on slow days. No prepayment penalty.
@@ -988,7 +987,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
 
 <script>
 const factors = [
-  { label: "Outlet margin",    weight: 0.30, score: 4, color: "#1a56db", detail: "Net profit margin 28% — between 25–30% band",    sub: "Calculation: ₹7.2L sales × 28% = ₹2.02L monthly margin" },
+  { label: "Outlet margin",    weight: 0.30, score: 4, color: "#1a56db", detail: "Net profit margin 22% — between 20–25% band",    sub: "Calculation: ₹7.2L sales × 22% = ₹1.58L monthly margin" },
   { label: "Q-Q sales growth", weight: 0.30, score: 4, color: "#1a56db", detail: "Avg Q-Q growth 14% — above 10% threshold",        sub: "Q1→Q2: +12%, Q2→Q3: +16%, Q3→Q4: +14%" },
   { label: "Sales volume",     weight: 0.20, score: 4, color: "#3b82f6", detail: "Monthly sales ₹7.2L — in ₹7L–₹10L band (score 4)", sub: "12-month bank statement verified by AI parser" },
   { label: "Location potential",weight: 0.10, score: 4, color: "#60a5fa", detail: "High Street location — strong captive foot traffic", sub: "FSA geo-tagged; dense residential & office catchment" },
@@ -1051,13 +1050,13 @@ function renderDecision() {
     html = `<div class="decision-hero decision-approved">
       <div class="decision-icon">✅</div>
       <div class="decision-title">Approved</div>
-      <div class="decision-sub">Score ${comp.toFixed(2)} ≥ 4.0 — eligible for up to 60% of monthly margin as daily EMI over 12 months</div>
+      <div class="decision-sub">Score ${comp.toFixed(2)} ≥ 4.0 — eligible for up to 60% of monthly margin as daily EMI over 24 months</div>
     </div>`;
   } else if (comp >= 3.5) {
     html = `<div class="decision-hero decision-approved">
       <div class="decision-icon">✅</div>
       <div class="decision-title">Approved (standard)</div>
-      <div class="decision-sub">Score ${comp.toFixed(2)} ≥ 3.5 — eligible for up to 40% of monthly margin as daily EMI over 12 months</div>
+      <div class="decision-sub">Score ${comp.toFixed(2)} ≥ 3.5 — eligible for up to 40% of monthly margin as daily EMI over 24 months</div>
     </div>`;
   } else if (comp >= 3) {
     html = `<div class="decision-hero decision-review">
