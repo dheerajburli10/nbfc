@@ -33,465 +33,240 @@
   --radius: 12px;
   --radius-lg: 18px;
 }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;top:-20%;left:-10%;width:60%;height:60%;background:radial-gradient(ellipse,rgba(26,86,219,0.12) 0%,transparent 70%);pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;bottom:-20%;right:-10%;width:50%;height:50%;background:radial-gradient(ellipse,rgba(245,166,35,0.06) 0%,transparent 70%);pointer-events:none;z-index:0;}
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(10,22,40,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-mark{width:36px;height:36px;background:linear-gradient(135deg,var(--blue) 0%,var(--gold) 100%);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:16px;color:#fff;}
+.logo-text{font-size:16px;font-weight:600;letter-spacing:-0.3px;}
+.logo-sub{font-size:11px;color:var(--text-3);letter-spacing:0.5px;text-transform:uppercase;}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.status-text{font-size:12px;color:var(--text-2);}
 
-body {
-  font-family: 'DM Sans', sans-serif;
-  background: var(--navy);
-  color: var(--text);
-  min-height: 100vh;
-  overflow-x: hidden;
-}
+/* PIPELINE */
+.pipeline{padding:20px 32px 0;position:relative;z-index:1;}
+.pipeline-steps{display:flex;gap:0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;}
+.pipe-step{flex:1;padding:14px 16px;cursor:pointer;position:relative;transition:all 0.2s;border-right:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.pipe-step:last-child{border-right:none;}
+.pipe-step::after{content:'';position:absolute;right:-1px;top:50%;transform:translateY(-50%);width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:8px solid var(--border);z-index:2;}
+.pipe-step:last-child::after{display:none;}
+.pipe-step.done{background:rgba(26,86,219,0.08);}
+.pipe-step.done::after{border-left-color:rgba(26,86,219,0.15);}
+.pipe-step.active-step{background:rgba(26,86,219,0.18);}
+.pipe-step.active-step::after{border-left-color:rgba(26,86,219,0.25);}
+.pipe-step:hover{background:var(--surface);}
+.pipe-num{width:24px;height:24px;border-radius:50%;border:1px solid var(--border-2);display:flex;align-items:center;justify-content:center;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text-3);flex-shrink:0;transition:all 0.2s;}
+.pipe-step.done .pipe-num{background:var(--blue);border-color:var(--blue);color:#fff;}
+.pipe-step.active-step .pipe-num{background:var(--gold);border-color:var(--gold);color:#000;}
+.pipe-info{min-width:0;}
+.pipe-label{font-size:12px;font-weight:500;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pipe-step.active-step .pipe-label{color:var(--text);}
+.pipe-sublabel{font-size:10px;color:var(--text-3);margin-top:1px;}
 
-/* Ambient background */
-body::before {
-  content: '';
-  position: fixed;
-  top: -20%;
-  left: -10%;
-  width: 60%;
-  height: 60%;
-  background: radial-gradient(ellipse, rgba(26,86,219,0.12) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-}
-body::after {
-  content: '';
-  position: fixed;
-  bottom: -20%;
-  right: -10%;
-  width: 50%;
-  height: 50%;
-  background: radial-gradient(ellipse, rgba(245,166,35,0.06) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-}
+/* MAIN */
+.main{padding:24px 32px 40px;position:relative;z-index:1;}
+.section{display:none;animation:fadeIn 0.3s ease;}
+.section.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
-/* ───── TOPBAR ───── */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: rgba(10,22,40,0.85);
-  backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--border);
-  padding: 0 32px;
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.logo-mark {
-  width: 36px;
-  height: 36px;
-  background: linear-gradient(135deg, var(--blue) 0%, var(--gold) 100%);
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'DM Serif Display', serif;
-  font-size: 16px;
-  color: #fff;
-  font-weight: 400;
-}
-.logo-text {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.3px;
-}
-.logo-sub {
-  font-size: 11px;
-  color: var(--text-3);
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.status-dot {
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 8px var(--green);
-  animation: pulse 2s infinite;
-}
-@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
-.status-text { font-size: 12px; color: var(--text-2); }
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;}
 
-/* ───── PIPELINE ───── */
-.pipeline {
-  padding: 20px 32px 0;
-  position: relative;
-  z-index: 1;
-}
-.pipeline-steps {
-  display: flex;
-  gap: 0;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
-.pipe-step {
-  flex: 1;
-  padding: 14px 16px;
-  cursor: pointer;
-  position: relative;
-  transition: all 0.2s;
-  border-right: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.pipe-step:last-child { border-right: none; }
-.pipe-step::after {
-  content: '';
-  position: absolute;
-  right: -1px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 0; height: 0;
-  border-top: 12px solid transparent;
-  border-bottom: 12px solid transparent;
-  border-left: 8px solid var(--border);
-  z-index: 2;
-}
-.pipe-step:last-child::after { display: none; }
-.pipe-step.done { background: rgba(26,86,219,0.08); }
-.pipe-step.done::after { border-left-color: rgba(26,86,219,0.15); }
-.pipe-step.active-step { background: rgba(26,86,219,0.18); }
-.pipe-step.active-step::after { border-left-color: rgba(26,86,219,0.25); }
-.pipe-step:hover { background: var(--surface); }
-.pipe-num {
-  width: 24px; height: 24px;
-  border-radius: 50%;
-  border: 1px solid var(--border-2);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 11px;
-  font-family: 'JetBrains Mono', monospace;
-  color: var(--text-3);
-  flex-shrink: 0;
-  transition: all 0.2s;
-}
-.pipe-step.done .pipe-num { background: var(--blue); border-color: var(--blue); color: #fff; }
-.pipe-step.active-step .pipe-num { background: var(--gold); border-color: var(--gold); color: #000; }
-.pipe-info { min-width: 0; }
-.pipe-label { font-size: 12px; font-weight: 500; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pipe-step.active-step .pipe-label { color: var(--text); }
-.pipe-sublabel { font-size: 10px; color: var(--text-3); margin-top: 1px; }
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 22px;margin-bottom:16px;backdrop-filter:blur(10px);transition:border-color 0.2s;}
+.card:hover{border-color:var(--border-2);}
+.card-title{font-size:13px;font-weight:500;color:var(--text-2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.glow-card{position:relative;border-radius:var(--radius-lg);padding:24px;background:var(--card);border:1px solid var(--border);overflow:hidden;margin-bottom:16px;}
+.glow-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,var(--blue),var(--gold));}
 
-/* ───── MAIN ───── */
-.main { padding: 24px 32px 40px; position: relative; z-index: 1; }
-.section { display: none; animation: fadeIn 0.3s ease; }
-.section.active { display: block; }
-@keyframes fadeIn { from{opacity:0; transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
-
-/* ───── GRID LAYOUTS ───── */
-.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.g6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
-
-/* ───── CARDS ───── */
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 20px 22px;
-  margin-bottom: 16px;
-  backdrop-filter: blur(10px);
-  transition: border-color 0.2s;
+/* FORM INPUTS */
+.field-group{margin-bottom:12px;}
+.field-label{font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:5px;display:flex;align-items:center;gap:4px;}
+.field-label .required{color:var(--red);font-size:12px;}
+input[type=text],input[type=number],input[type=tel],input[type=email],select,textarea{
+  width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border-2);border-radius:8px;
+  padding:9px 12px;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;
+  transition:border-color 0.2s,box-shadow 0.2s;outline:none;
 }
-.card:hover { border-color: var(--border-2); }
-.card-title {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-2);
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  margin-bottom: 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+input[type=text]:focus,input[type=number]:focus,input[type=tel]:focus,input[type=email]:focus,select:focus,textarea:focus{
+  border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,0.15);
 }
-.card-title svg { opacity: 0.6; }
+input::placeholder,textarea::placeholder{color:var(--text-3);}
+select option{background:#0f1f3d;color:var(--text);}
+textarea{resize:vertical;min-height:72px;}
 
-/* ───── FIELDS ───── */
-.field-group { margin-bottom: 12px; }
-.field-label { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 5px; }
-.field-val {
-  font-size: 13px;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+/* PHOTO UPLOAD */
+.upload-zone{
+  border:2px dashed var(--border-2);border-radius:var(--radius);padding:20px;text-align:center;
+  cursor:pointer;transition:all 0.2s;background:var(--surface);position:relative;
 }
+.upload-zone:hover{border-color:var(--blue);background:rgba(26,86,219,0.05);}
+.upload-zone.dragover{border-color:var(--gold);background:rgba(245,166,35,0.05);}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-icon{font-size:28px;margin-bottom:8px;}
+.upload-title{font-size:13px;font-weight:500;color:var(--text-2);}
+.upload-sub{font-size:11px;color:var(--text-3);margin-top:3px;}
+.upload-preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.preview-thumb{width:72px;height:72px;border-radius:8px;object-fit:cover;border:1px solid var(--border-2);}
+.preview-placeholder{width:72px;height:72px;border-radius:8px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;}
+.uploaded-count{font-size:11px;color:var(--green);margin-top:6px;display:none;}
 
-/* ───── BADGES ───── */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 10px;
-  font-weight: 500;
-  padding: 3px 8px;
-  border-radius: 999px;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
-}
-.badge-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.2); }
-.badge-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.2); }
-.badge-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
-.badge-blue { background: rgba(26,86,219,0.15); color: var(--blue-2); border: 1px solid rgba(59,130,246,0.2); }
-.badge-gold { background: rgba(245,166,35,0.12); color: var(--gold); border: 1px solid rgba(245,166,35,0.2); }
+/* GOOGLE PIN */
+.pin-input-wrap{position:relative;}
+.pin-input-wrap input{padding-right:40px;}
+.pin-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-3);font-size:16px;transition:color 0.2s;padding:4px;}
+.pin-btn:hover{color:var(--blue-2);}
+.pin-preview{margin-top:8px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);display:none;}
+.pin-preview iframe{width:100%;height:180px;border:none;display:block;}
+.pin-verified{display:none;font-size:11px;color:var(--green);margin-top:4px;align-items:center;gap:4px;}
 
-/* ───── METRIC CARDS ───── */
-.metric {
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  transition: all 0.2s;
-}
-.metric:hover { border-color: var(--border-2); transform: translateY(-1px); }
-.metric-label { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
-.metric-val { font-size: 22px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
-.metric-val.blue { color: var(--blue-2); }
-.metric-val.green { color: var(--green); }
-.metric-val.gold { color: var(--gold); }
-.metric-val.red { color: var(--red); }
-.metric-val.amber { color: var(--amber); }
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:500;padding:3px 8px;border-radius:999px;letter-spacing:0.3px;text-transform:uppercase;}
+.badge-green{background:var(--green-bg);color:var(--green);border:1px solid rgba(16,185,129,0.2);}
+.badge-amber{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(245,158,11,0.2);}
+.badge-red{background:var(--red-bg);color:var(--red);border:1px solid rgba(239,68,68,0.2);}
+.badge-blue{background:rgba(26,86,219,0.15);color:var(--blue-2);border:1px solid rgba(59,130,246,0.2);}
+.badge-gold{background:rgba(245,166,35,0.12);color:var(--gold);border:1px solid rgba(245,166,35,0.2);}
+.badge-gray{background:rgba(255,255,255,0.06);color:var(--text-3);border:1px solid var(--border);}
 
-/* ───── BUTTONS ───── */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 22px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.18s;
-  border: none;
-  font-family: 'DM Sans', sans-serif;
-}
-.btn-primary {
-  background: var(--blue);
-  color: #fff;
-}
-.btn-primary:hover { background: #1648c4; transform: translateY(-1px); box-shadow: 0 4px 20px var(--blue-glow); }
-.btn-ghost {
-  background: var(--surface);
-  color: var(--text-2);
-  border: 1px solid var(--border);
-}
-.btn-ghost:hover { background: var(--border); color: var(--text); }
-.btn-gold {
-  background: var(--gold);
-  color: #000;
-  font-weight: 600;
-}
-.btn-gold:hover { background: var(--gold-2); transform: translateY(-1px); }
+/* METRICS */
+.metric{background:var(--card-2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;transition:all 0.2s;}
+.metric:hover{border-color:var(--border-2);transform:translateY(-1px);}
+.metric-label{font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px;}
+.metric-val{font-size:22px;font-weight:600;font-family:'JetBrains Mono',monospace;}
+.metric-val.blue{color:var(--blue-2);}
+.metric-val.green{color:var(--green);}
+.metric-val.gold{color:var(--gold);}
+.metric-val.red{color:var(--red);}
+.metric-val.amber{color:var(--amber);}
 
-/* ───── SCORE BARS ───── */
-.score-row { margin-bottom: 12px; }
-.score-row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-.score-row-label { font-size: 13px; color: var(--text); }
-.score-row-val { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-2); }
-.score-track { height: 6px; background: var(--surface); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
-.score-fill { height: 100%; border-radius: 999px; transition: width 0.8s cubic-bezier(.4,0,.2,1); }
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.18s;border:none;font-family:'DM Sans',sans-serif;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:#1648c4;transform:translateY(-1px);box-shadow:0 4px 20px var(--blue-glow);}
+.btn-ghost{background:var(--surface);color:var(--text-2);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--border);color:var(--text);}
+.btn-gold{background:var(--gold);color:#000;font-weight:600;}
+.btn-gold:hover{background:var(--gold-2);transform:translateY(-1px);}
+.step-btn{width:100%;justify-content:center;margin-top:8px;}
 
-/* ───── DECISION BOXES ───── */
-.decision-hero {
-  border-radius: var(--radius-lg);
-  padding: 28px;
-  text-align: center;
-  margin-bottom: 16px;
-  position: relative;
-  overflow: hidden;
-}
-.decision-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.05;
-  background: radial-gradient(ellipse at 50% 0%, currentColor, transparent 70%);
-}
-.decision-approved { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); color: var(--green); }
-.decision-review { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); color: var(--amber); }
-.decision-reject { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); color: var(--red); }
-.decision-icon { font-size: 40px; margin-bottom: 10px; }
-.decision-title { font-family: 'DM Serif Display', serif; font-size: 26px; font-weight: 400; }
-.decision-sub { font-size: 13px; opacity: 0.8; margin-top: 6px; font-family: 'DM Sans', sans-serif; }
+/* SCORE BARS */
+.score-row{margin-bottom:12px;}
+.score-row-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.score-row-label{font-size:13px;color:var(--text);}
+.score-row-val{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-2);}
+.score-track{height:6px;background:var(--surface);border-radius:999px;overflow:hidden;border:1px solid var(--border);}
+.score-fill{height:100%;border-radius:999px;transition:width 0.8s cubic-bezier(.4,0,.2,1);}
 
-/* ───── DIVIDER ───── */
-hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+/* DECISION */
+.decision-hero{border-radius:var(--radius-lg);padding:28px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden;}
+.decision-approved{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);color:var(--green);}
+.decision-review{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);color:var(--amber);}
+.decision-reject{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);color:var(--red);}
+.decision-title{font-family:'DM Serif Display',serif;font-size:26px;font-weight:400;}
+.decision-sub{font-size:13px;opacity:0.8;margin-top:6px;font-family:'DM Sans',sans-serif;}
 
-/* ───── ACCORDION ───── */
-.acc { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 8px; }
-.acc-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 13px 16px;
-  cursor: pointer;
-  background: var(--surface);
-  transition: background 0.15s;
-  font-size: 13px; font-weight: 500;
-}
-.acc-head:hover { background: var(--border); }
-.acc-chevron { transition: transform 0.2s; font-size: 16px; color: var(--text-3); }
-.acc-chevron.open { transform: rotate(180deg); }
-.acc-body { display: none; padding: 14px 16px; font-size: 13px; color: var(--text-2); line-height: 1.65; border-top: 1px solid var(--border); background: rgba(0,0,0,0.2); }
-.acc-body.open { display: block; animation: fadeIn 0.2s; }
+/* MISC */
+hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
+.rf{display:flex;align-items:center;justify-content:space-between;}
+.tag{display:inline-block;font-size:11px;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:3px 8px;color:var(--text-2);margin:3px 3px 3px 0;}
+.sec-header{margin-bottom:20px;}
+.sec-title{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;}
+.sec-sub{font-size:13px;color:var(--text-3);margin-top:4px;}
 
-/* ───── TIMELINE ───── */
-.timeline { display: flex; gap: 0; margin: 14px 0; }
-.tl-block {
-  flex: 1;
-  padding: 14px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  position: relative;
-  transition: all 0.2s;
-}
-.tl-block:first-child { border-radius: var(--radius) 0 0 var(--radius); }
-.tl-block:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
-.tl-block:not(:last-child) { border-right: none; }
-.tl-block.tl-done { background: rgba(16,185,129,0.06); border-color: rgba(16,185,129,0.2); }
-.tl-block.tl-active { background: rgba(26,86,219,0.1); border-color: rgba(26,86,219,0.3); }
-.tl-time { font-size: 10px; color: var(--text-3); font-family: 'JetBrains Mono', monospace; margin-bottom: 4px; }
-.tl-label { font-size: 12px; font-weight: 500; }
-.tl-sub { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+/* ACCORDION */
+.acc{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:8px;}
+.acc-head{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;cursor:pointer;background:var(--surface);transition:background 0.15s;font-size:13px;font-weight:500;}
+.acc-head:hover{background:var(--border);}
+.acc-chevron{transition:transform 0.2s;font-size:16px;color:var(--text-3);}
+.acc-chevron.open{transform:rotate(180deg);}
+.acc-body{display:none;padding:14px 16px;font-size:13px;color:var(--text-2);line-height:1.65;border-top:1px solid var(--border);background:rgba(0,0,0,0.2);}
+.acc-body.open{display:block;animation:fadeIn 0.2s;}
 
-/* ───── CHECK LIST ───── */
-.check-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text-2); }
-.check-item:last-child { border-bottom: none; }
-.check-dot { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.check-dot.ok { background: var(--green-bg); color: var(--green); font-size: 11px; border: 1px solid rgba(16,185,129,0.25); }
-.check-dot.warn { background: var(--amber-bg); color: var(--amber); font-size: 11px; }
+/* TIMELINE */
+.timeline{display:flex;gap:0;margin:14px 0;}
+.tl-block{flex:1;padding:14px;border:1px solid var(--border);background:var(--surface);position:relative;transition:all 0.2s;}
+.tl-block:first-child{border-radius:var(--radius) 0 0 var(--radius);}
+.tl-block:last-child{border-radius:0 var(--radius) var(--radius) 0;}
+.tl-block:not(:last-child){border-right:none;}
+.tl-block.tl-done{background:rgba(16,185,129,0.06);border-color:rgba(16,185,129,0.2);}
+.tl-block.tl-active{background:rgba(26,86,219,0.1);border-color:rgba(26,86,219,0.3);}
+.tl-time{font-size:10px;color:var(--text-3);font-family:'JetBrains Mono',monospace;margin-bottom:4px;}
+.tl-label{font-size:12px;font-weight:500;}
+.tl-sub{font-size:11px;color:var(--text-3);margin-top:3px;}
 
-/* ───── PROGRESS ───── */
-.prog-wrap { margin-bottom: 14px; }
-.prog-head { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; }
-.prog-track { height: 8px; background: var(--surface); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
-.prog-fill { height: 100%; border-radius: 999px; transition: width 1s cubic-bezier(.4,0,.2,1); }
+/* CHECK LIST */
+.check-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text-2);}
+.check-item:last-child{border-bottom:none;}
+.check-dot{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.check-dot.ok{background:var(--green-bg);color:var(--green);font-size:11px;border:1px solid rgba(16,185,129,0.25);}
+.check-dot.pending{background:var(--amber-bg);color:var(--amber);font-size:11px;border:1px solid rgba(245,158,11,0.25);}
 
-/* ───── SECTION HEADER ───── */
-.sec-header { margin-bottom: 20px; }
-.sec-title { font-family: 'DM Serif Display', serif; font-size: 22px; font-weight: 400; }
-.sec-sub { font-size: 13px; color: var(--text-3); margin-top: 4px; }
+/* PROGRESS */
+.prog-wrap{margin-bottom:14px;}
+.prog-head{display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;}
+.prog-track{height:8px;background:var(--surface);border-radius:999px;overflow:hidden;border:1px solid var(--border);}
+.prog-fill{height:100%;border-radius:999px;transition:width 1s cubic-bezier(.4,0,.2,1);}
 
-/* ───── PORTFOLIO TABLE ───── */
-.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
-.tbl th { font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-3); padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
-.tbl td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text-2); }
-.tbl tr:last-child td { border-bottom: none; }
-.tbl tr:hover td { background: var(--surface); }
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.tbl th{font-size:10px;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-3);padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text-2);}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--surface);}
 
-/* ───── BUCKET ROW ───── */
-.bucket-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
-.bucket-row:last-child { border-bottom: none; }
-.bucket-name { width: 80px; color: var(--text-2); flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
-.bucket-bar-wrap { flex: 1; height: 6px; background: var(--surface); border-radius: 999px; overflow: hidden; }
-.bucket-bar { height: 100%; border-radius: 999px; }
-.bucket-pct { width: 36px; text-align: right; color: var(--text-3); font-size: 11px; }
+/* BUCKET ROW */
+.bucket-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.bucket-row:last-child{border-bottom:none;}
+.bucket-name{width:80px;color:var(--text-2);flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:11px;}
+.bucket-bar-wrap{flex:1;height:6px;background:var(--surface);border-radius:999px;overflow:hidden;}
+.bucket-bar{height:100%;border-radius:999px;}
+.bucket-pct{width:36px;text-align:right;color:var(--text-3);font-size:11px;}
 
-/* ───── COMPOSITE SCORE BIG ───── */
-.score-big {
-  font-family: 'DM Serif Display', serif;
-  font-size: 56px;
-  font-weight: 400;
-  color: var(--blue-2);
-  line-height: 1;
-}
-.score-band {
-  font-size: 12px;
-  color: var(--text-3);
-  margin-top: 4px;
-}
-.score-ring {
-  width: 120px; height: 120px;
-  position: relative;
-  flex-shrink: 0;
-}
-.score-ring svg { transform: rotate(-90deg); }
+/* SCORE RING */
+.score-big{font-family:'DM Serif Display',serif;font-size:56px;font-weight:400;color:var(--blue-2);line-height:1;}
+.score-band{font-size:12px;color:var(--text-3);margin-top:4px;}
+.score-ring{width:120px;height:120px;position:relative;flex-shrink:0;}
+.score-ring svg{transform:rotate(-90deg);}
 
-/* ───── ROW FLEX ───── */
-.rf { display: flex; align-items: center; justify-content: space-between; }
+/* VALIDATION */
+.input-error{border-color:var(--red) !important;box-shadow:0 0 0 3px rgba(239,68,68,0.1) !important;}
+.error-msg{font-size:11px;color:var(--red);margin-top:4px;display:none;}
+.error-msg.show{display:block;}
 
-/* ───── SCROLLBAR ───── */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 2px; }
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:#1e3a5f;border:1px solid var(--blue);border-radius:var(--radius);padding:14px 18px;font-size:13px;color:var(--text);z-index:999;transform:translateY(80px);opacity:0;transition:all 0.3s;max-width:320px;}
+.toast.show{transform:translateY(0);opacity:1;}
 
-/* ───── TOOLTIP ───── */
-.tooltip-wrap { position: relative; }
-.tooltip { 
-  display: none;
-  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
-  background: var(--navy-3); border: 1px solid var(--border-2);
-  border-radius: 8px; padding: 8px 12px; font-size: 11px; color: var(--text-2);
-  white-space: nowrap; z-index: 99; pointer-events: none;
-}
-.tooltip-wrap:hover .tooltip { display: block; }
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:2px;}
 
-/* ───── TAG ───── */
-.tag { display: inline-block; font-size: 11px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; color: var(--text-2); margin: 3px 3px 3px 0; }
-
-/* ───── GLOW CARD ───── */
-.glow-card {
-  position: relative;
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  overflow: hidden;
-  margin-bottom: 16px;
-}
-.glow-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0;
-  width: 100%; height: 2px;
-  background: linear-gradient(90deg, var(--blue), var(--gold));
-}
-
-/* ───── STEP BUTTON ───── */
-.step-btn {
-  width: 100%;
-  justify-content: center;
-  margin-top: 8px;
-}
-
-/* ───── RESPONSIVE ───── */
+/* RESPONSIVE */
 @media(max-width:768px){
-  .pipeline-steps { overflow-x: auto; }
-  .g2,.g3,.g4,.g6 { grid-template-columns: 1fr; }
-  .topbar { padding: 0 16px; }
-  .main,.pipeline { padding-left: 16px; padding-right: 16px; }
-  .timeline { flex-direction: column; }
-  .tl-block:first-child { border-radius: var(--radius) var(--radius) 0 0; }
-  .tl-block:last-child { border-radius: 0 0 var(--radius) var(--radius); }
-  .tl-block:not(:last-child) { border-right: 1px solid var(--border); border-bottom: none; }
+  .g2,.g3,.g4,.g6{grid-template-columns:1fr;}
+  .topbar{padding:0 16px;}
+  .main,.pipeline{padding-left:16px;padding-right:16px;}
+  .timeline{flex-direction:column;}
+  .tl-block:first-child{border-radius:var(--radius) var(--radius) 0 0;}
+  .tl-block:last-child{border-radius:0 0 var(--radius) var(--radius);}
+  .tl-block:not(:last-child){border-right:1px solid var(--border);border-bottom:none;}
 }
 </style>
 </head>
 <body>
 
-<!-- TOPBAR -->
 <nav class="topbar">
   <div class="logo">
     <div class="logo-mark">H</div>
@@ -506,599 +281,832 @@ hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
   </div>
 </nav>
 
-<!-- PIPELINE -->
 <div class="pipeline">
   <div class="pipeline-steps">
-    <div class="pipe-step done" id="ps1" onclick="showTab('application')">
+    <div class="pipe-step active-step" id="ps1" onclick="showTab('application')">
       <div class="pipe-num">1</div>
-      <div class="pipe-info">
-        <div class="pipe-label">KYC &amp; Profile</div>
-        <div class="pipe-sublabel">Identity &amp; outlet</div>
-      </div>
+      <div class="pipe-info"><div class="pipe-label">KYC &amp; Profile</div><div class="pipe-sublabel">Identity &amp; outlet</div></div>
     </div>
-    <div class="pipe-step done" id="ps2" onclick="showTab('scoring')">
+    <div class="pipe-step" id="ps2" onclick="showTab('scoring')">
       <div class="pipe-num">2</div>
-      <div class="pipe-info">
-        <div class="pipe-label">Credit Scoring</div>
-        <div class="pipe-sublabel">6-factor model</div>
-      </div>
+      <div class="pipe-info"><div class="pipe-label">Credit Scoring</div><div class="pipe-sublabel">6-factor model</div></div>
     </div>
-    <div class="pipe-step active-step" id="ps3" onclick="showTab('decision')">
+    <div class="pipe-step" id="ps3" onclick="showTab('decision')">
       <div class="pipe-num">3</div>
-      <div class="pipe-info">
-        <div class="pipe-label">Loan Decision</div>
-        <div class="pipe-sublabel">Eligibility &amp; terms</div>
-      </div>
+      <div class="pipe-info"><div class="pipe-label">Loan Decision</div><div class="pipe-sublabel">Eligibility &amp; terms</div></div>
     </div>
     <div class="pipe-step" id="ps4" onclick="showTab('learning')">
       <div class="pipe-num">4</div>
-      <div class="pipe-info">
-        <div class="pipe-label">AI Learning</div>
-        <div class="pipe-sublabel">Reinforcement loop</div>
-      </div>
+      <div class="pipe-info"><div class="pipe-label">AI Learning</div><div class="pipe-sublabel">Reinforcement loop</div></div>
     </div>
     <div class="pipe-step" id="ps5" onclick="showTab('portfolio')">
       <div class="pipe-num">5</div>
-      <div class="pipe-info">
-        <div class="pipe-label">Portfolio</div>
-        <div class="pipe-sublabel">AUM &amp; health</div>
+      <div class="pipe-info"><div class="pipe-label">Loan Book</div><div class="pipe-sublabel">Book size &amp; health</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ═══ APPLICATION ═══ -->
+<div id="sec-application" class="section active">
+  <div class="sec-header">
+    <div class="sec-title">Customer Application</div>
+    <div class="sec-sub">Fill in KYC details, outlet information, financials &amp; upload documents</div>
+  </div>
+  <div class="g2">
+    <div>
+      <!-- OWNER KYC -->
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          Owner &amp; KYC
+        </div>
+        <div class="g2" style="gap:10px;">
+          <div class="field-group">
+            <div class="field-label">Owner name <span class="required">*</span></div>
+            <input type="text" id="ownerName" placeholder="e.g. Rajesh Sharma" oninput="syncField('ownerName')">
+            <div class="error-msg" id="err-ownerName">Name is required</div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Mobile number <span class="required">*</span></div>
+            <input type="tel" id="ownerPhone" placeholder="10-digit mobile" maxlength="10">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Aadhaar number <span class="required">*</span></div>
+            <input type="text" id="aadhaar" placeholder="XXXX XXXX XXXX" maxlength="14" oninput="formatAadhaar(this)">
+          </div>
+          <div class="field-group">
+            <div class="field-label">PAN number <span class="required">*</span></div>
+            <input type="text" id="pan" placeholder="ABCDE1234F" maxlength="10" oninput="this.value=this.value.toUpperCase()">
+          </div>
+          <div class="field-group">
+            <div class="field-label">CIBIL score</div>
+            <input type="number" id="cibil" placeholder="300–900" min="300" max="900" oninput="updateCibilBadge()">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Entity type</div>
+            <select id="entityType">
+              <option value="">Select type</option>
+              <option value="Proprietorship">Proprietorship</option>
+              <option value="Partnership">Partnership</option>
+              <option value="Private Limited">Private Limited</option>
+              <option value="LLP">LLP</option>
+            </select>
+          </div>
+        </div>
+        <!-- KYC PHOTO UPLOAD -->
+        <hr>
+        <div class="field-label" style="margin-bottom:8px;">KYC Document Photos <span class="required">*</span></div>
+        <div class="g2" style="gap:10px;">
+          <div>
+            <div class="field-label" style="margin-bottom:6px;">Aadhaar (front &amp; back)</div>
+            <div class="upload-zone" id="zone-aadhaar" ondragover="dragOver(event,'zone-aadhaar')" ondragleave="dragLeave('zone-aadhaar')" ondrop="dropFiles(event,'zone-aadhaar','prev-aadhaar','count-aadhaar')">
+              <input type="file" accept="image/*,.pdf" multiple onchange="handleUpload(this,'prev-aadhaar','count-aadhaar')">
+              <div class="upload-icon">🪪</div>
+              <div class="upload-title">Upload Aadhaar</div>
+              <div class="upload-sub">JPG, PNG or PDF • Max 5MB</div>
+              <div class="upload-preview" id="prev-aadhaar"></div>
+              <div class="uploaded-count" id="count-aadhaar"></div>
+            </div>
+          </div>
+          <div>
+            <div class="field-label" style="margin-bottom:6px;">PAN card</div>
+            <div class="upload-zone" id="zone-pan" ondragover="dragOver(event,'zone-pan')" ondragleave="dragLeave('zone-pan')" ondrop="dropFiles(event,'zone-pan','prev-pan','count-pan')">
+              <input type="file" accept="image/*,.pdf" multiple onchange="handleUpload(this,'prev-pan','count-pan')">
+              <div class="upload-icon">💳</div>
+              <div class="upload-title">Upload PAN</div>
+              <div class="upload-sub">JPG, PNG or PDF • Max 5MB</div>
+              <div class="upload-preview" id="prev-pan"></div>
+              <div class="uploaded-count" id="count-pan"></div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <div class="field-label" style="margin-bottom:6px;">Owner photo (selfie / portrait)</div>
+          <div class="upload-zone" id="zone-selfie" ondragover="dragOver(event,'zone-selfie')" ondragleave="dragLeave('zone-selfie')" ondrop="dropFiles(event,'zone-selfie','prev-selfie','count-selfie')">
+            <input type="file" accept="image/*" onchange="handleUpload(this,'prev-selfie','count-selfie')">
+            <div class="upload-icon">🤳</div>
+            <div class="upload-title">Upload owner photo</div>
+            <div class="upload-sub">JPG or PNG • Max 5MB</div>
+            <div class="upload-preview" id="prev-selfie"></div>
+            <div class="uploaded-count" id="count-selfie"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OUTLET INFO -->
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+          Outlet Information
+        </div>
+        <div class="g2" style="gap:10px;">
+          <div class="field-group">
+            <div class="field-label">Outlet name <span class="required">*</span></div>
+            <input type="text" id="outletName" placeholder="e.g. Sharma's Café">
+          </div>
+          <div class="field-group">
+            <div class="field-label">HORECA category <span class="required">*</span></div>
+            <select id="outletCategory">
+              <option value="">Select category</option>
+              <option>Casual Dining</option>
+              <option>Quick Service Restaurant (QSR)</option>
+              <option>Café</option>
+              <option>Fine Dining</option>
+              <option>Hotel Restaurant</option>
+              <option>Pub / Bar / Lounge</option>
+              <option>Ice Cream &amp; Others</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Outlet area (sq ft)</div>
+            <input type="number" id="outletArea" placeholder="e.g. 650">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Number of seats</div>
+            <input type="number" id="outletSeats" placeholder="e.g. 28">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Location type</div>
+            <select id="locationType">
+              <option value="">Select type</option>
+              <option>High Street</option>
+              <option>Mall</option>
+              <option>Captive Audience (Offices/Hospitals)</option>
+              <option>Residential Colony</option>
+              <option>Main Road</option>
+              <option>Others</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <div class="field-label">City</div>
+            <input type="text" id="city" placeholder="e.g. Mumbai">
+          </div>
+        </div>
+
+        <!-- ADDRESS + GOOGLE PIN -->
+        <div class="field-group" style="margin-top:4px;">
+          <div class="field-label">Full address <span class="required">*</span></div>
+          <textarea id="outletAddress" placeholder="Shop No., Building, Street, Area, City, Pincode" rows="2"></textarea>
+        </div>
+        <div class="field-group">
+          <div class="field-label">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:3px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Google Maps pin / link
+          </div>
+          <div class="pin-input-wrap">
+            <input type="text" id="googlePin" placeholder="Paste Google Maps link or coordinates (e.g. 19.0760,72.8777)" oninput="handlePinInput()">
+            <button class="pin-btn" onclick="openGoogleMaps()" title="Open Google Maps to get pin">📍</button>
+          </div>
+          <div class="pin-verified" id="pinVerified">✅ Location pinned</div>
+          <div class="pin-preview" id="pinPreview">
+            <iframe id="pinFrame" src="" allowfullscreen loading="lazy"></iframe>
+          </div>
+        </div>
+
+        <!-- OUTLET PHOTOS (Post Physical Verification) -->
+        <hr>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div class="field-label" style="margin-bottom:0;">Outlet photos — post physical verification (FSA)</div>
+          <span class="badge badge-amber">FSA upload</span>
+        </div>
+        <div style="background:rgba(245,158,11,0.05);border:1px solid rgba(245,158,11,0.15);border-radius:var(--radius);padding:10px 14px;font-size:12px;color:var(--text-3);margin-bottom:10px;">
+          📋 These photos are uploaded by the Field Sales Associate (FSA) after physical outlet verification. Includes exterior, interior, kitchen, and signage.
+        </div>
+        <div class="upload-zone" id="zone-outlet" ondragover="dragOver(event,'zone-outlet')" ondragleave="dragLeave('zone-outlet')" ondrop="dropFiles(event,'zone-outlet','prev-outlet','count-outlet')">
+          <input type="file" accept="image/*" multiple onchange="handleUpload(this,'prev-outlet','count-outlet')">
+          <div class="upload-icon">📸</div>
+          <div class="upload-title">Upload outlet photos</div>
+          <div class="upload-sub">Exterior · Interior · Kitchen · Signage · Menu board</div>
+          <div class="upload-preview" id="prev-outlet"></div>
+          <div class="uploaded-count" id="count-outlet"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--text-3);">
+          <input type="checkbox" id="gstCheck" style="width:14px;height:14px;accent-color:var(--blue);"> 
+          <label for="gstCheck">GST registered</label>
+          <input type="checkbox" id="geoCheck" style="width:14px;height:14px;accent-color:var(--blue);margin-left:12px;"> 
+          <label for="geoCheck">Geo-tag captured</label>
+          <input type="checkbox" id="fsaCheck" style="width:14px;height:14px;accent-color:var(--blue);margin-left:12px;"> 
+          <label for="fsaCheck">FSA verified</label>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <!-- FINANCIALS -->
+      <div class="glow-card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Financial Details
+        </div>
+        <div class="g3" style="gap:10px;margin-bottom:16px;">
+          <div class="metric"><div class="metric-label">Monthly sales</div><div class="metric-val blue" id="disp-sales">₹—</div></div>
+          <div class="metric"><div class="metric-label">Net margin</div><div class="metric-val green" id="disp-margin">—%</div></div>
+          <div class="metric"><div class="metric-label">Loan requested</div><div class="metric-val gold" id="disp-loan">₹—</div></div>
+        </div>
+        <div class="g2" style="gap:10px;">
+          <div class="field-group">
+            <div class="field-label">Monthly sales (₹) <span class="required">*</span></div>
+            <input type="number" id="monthlySales" placeholder="e.g. 720000" oninput="updateFinancials()">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Net profit margin (%) <span class="required">*</span></div>
+            <input type="number" id="netMargin" placeholder="e.g. 22" min="1" max="100" oninput="updateFinancials()">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Avg Q-Q sales growth (%)</div>
+            <input type="number" id="qqGrowth" placeholder="e.g. 14" oninput="updateScoring()">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Cash sales % <span class="required">*</span></div>
+            <input type="number" id="cashSales" placeholder="e.g. 35" min="0" max="100">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Loan amount requested (₹) <span class="required">*</span></div>
+            <input type="number" id="loanAmount" placeholder="e.g. 500000" oninput="updateFinancials()">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Loan purpose</div>
+            <select id="loanPurpose">
+              <option value="">Select purpose</option>
+              <option>Outlet Refurbishment</option>
+              <option>Kitchen Equipment</option>
+              <option>Raw Materials / Working Capital</option>
+              <option>Salary</option>
+              <option>Rental</option>
+              <option>Business Expansion</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Bank statement (12 months)</div>
+          <div class="upload-zone" id="zone-bank" ondragover="dragOver(event,'zone-bank')" ondragleave="dragLeave('zone-bank')" ondrop="dropFiles(event,'zone-bank','prev-bank','count-bank')">
+            <input type="file" accept=".pdf,image/*" onchange="handleUpload(this,'prev-bank','count-bank')">
+            <div class="upload-icon">🏦</div>
+            <div class="upload-title">Upload bank statement</div>
+            <div class="upload-sub">PDF preferred • Last 12 months</div>
+            <div class="upload-preview" id="prev-bank"></div>
+            <div class="uploaded-count" id="count-bank"></div>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">GST returns</div>
+          <div class="upload-zone" id="zone-gst" ondragover="dragOver(event,'zone-gst')" ondragleave="dragLeave('zone-gst')" ondrop="dropFiles(event,'zone-gst','prev-gst','count-gst')">
+            <input type="file" accept=".pdf,image/*" multiple onchange="handleUpload(this,'prev-gst','count-gst')">
+            <div class="upload-icon">📄</div>
+            <div class="upload-title">Upload GST returns</div>
+            <div class="upload-sub">PDF • Last 4 quarters</div>
+            <div class="upload-preview" id="prev-gst"></div>
+            <div class="uploaded-count" id="count-gst"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOCUMENT CHECKLIST -->
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Document Checklist
+        </div>
+        <div class="check-item"><div class="check-dot ok" id="chk-aadhaar">✓</div><span>Aadhaar</span><span id="st-aadhaar" class="badge badge-amber" style="margin-left:auto;">Pending</span></div>
+        <div class="check-item"><div class="check-dot ok" id="chk-pan">✓</div><span>PAN card</span><span id="st-pan" class="badge badge-amber" style="margin-left:auto;">Pending</span></div>
+        <div class="check-item"><div class="check-dot ok" id="chk-bank">✓</div><span>Bank statement (12m)</span><span id="st-bank" class="badge badge-amber" style="margin-left:auto;">Pending</span></div>
+        <div class="check-item"><div class="check-dot ok" id="chk-gst">✓</div><span>GST returns</span><span id="st-gst" class="badge badge-amber" style="margin-left:auto;">Pending</span></div>
+        <div class="check-item"><div class="check-dot ok" id="chk-outlet">✓</div><span>Outlet photos (FSA)</span><span id="st-outlet" class="badge badge-gray" style="margin-left:auto;">Post-verification</span></div>
+        <div class="check-item"><div class="check-dot ok">✓</div><span>Geo-tag</span><span id="st-geo" class="badge badge-amber" style="margin-left:auto;">Pending</span></div>
+        <hr>
+        <button class="btn btn-primary step-btn" onclick="submitApplication()">
+          Submit &amp; run credit scoring →
+        </button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- MAIN -->
-<div class="main">
-
-  <!-- ═══ TAB: APPLICATION ═══ -->
-  <div id="sec-application" class="section active">
-    <div class="sec-header">
-      <div class="sec-title">Customer Application</div>
-      <div class="sec-sub">KYC verification, outlet profiling &amp; financial snapshot</div>
-    </div>
-    <div class="g2">
-      <div>
-        <div class="card">
-          <div class="card-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-            Owner &amp; KYC
-          </div>
-          <div class="g2" style="gap:10px;">
-            <div class="field-group"><div class="field-label">Owner name</div><div class="field-val">Rajesh Sharma</div></div>
-            <div class="field-group"><div class="field-label">Aadhaar (masked)</div><div class="field-val">XXXX XXXX 4231</div></div>
-            <div class="field-group"><div class="field-label">PAN</div><div class="field-val">ABCPS1234D</div></div>
-            <div class="field-group"><div class="field-label">CIBIL score</div><div class="field-val">742 <span class="badge badge-green">Good</span></div></div>
-            <div class="field-group"><div class="field-label">Entity type</div><div class="field-val">Proprietorship</div></div>
-            <div class="field-group"><div class="field-label">City</div><div class="field-val">Mumbai</div></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
-            Outlet Information
-          </div>
-          <div class="g2" style="gap:10px;">
-            <div class="field-group"><div class="field-label">Outlet name</div><div class="field-val">Sharma's Café</div></div>
-            <div class="field-group"><div class="field-label">Category</div><div class="field-val">Café &nbsp;<span class="badge badge-blue">Organized</span></div></div>
-            <div class="field-group"><div class="field-label">Outlet area</div><div class="field-val">650 sq ft</div></div>
-            <div class="field-group"><div class="field-label">No. of seats</div><div class="field-val">28</div></div>
-            <div class="field-group"><div class="field-label">Location type</div><div class="field-val">High Street</div></div>
-            <div class="field-group"><div class="field-label">GST registered</div><div class="field-val">Yes &nbsp;<span class="badge badge-green">Verified</span></div></div>
-          </div>
-        </div>
-      </div>
-      <div>
-        <div class="glow-card">
-          <div class="card-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-            Financial Snapshot
-          </div>
-          <div class="g3" style="gap:10px; margin-bottom:16px;">
-            <div class="metric"><div class="metric-label">Monthly sales</div><div class="metric-val blue">₹7.2L</div></div>
-            <div class="metric"><div class="metric-label">Net margin</div><div class="metric-val green">22%</div></div>
-            <div class="metric"><div class="metric-label">Loan requested</div><div class="metric-val gold">₹5L</div></div>
-          </div>
-          <div class="g2" style="gap:10px;">
-            <div class="field-group"><div class="field-label">Avg Q-Q growth</div><div class="field-val">+14%</div></div>
-            <div class="field-group"><div class="field-label">Cash sales %</div><div class="field-val">35%</div></div>
-            <div class="field-group"><div class="field-label">Loan purpose</div><div class="field-val">Refurbishment</div></div>
-            <div class="field-group"><div class="field-label">Tenure requested</div><div class="field-val">24 months</div></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-            Document Verification
-          </div>
-          <div class="check-item"><div class="check-dot ok">✓</div>Aadhaar — verified via DigiLocker<span class="badge badge-green" style="margin-left:auto;">Live</span></div>
-          <div class="check-item"><div class="check-dot ok">✓</div>PAN — NSDL verification<span class="badge badge-green" style="margin-left:auto;">Live</span></div>
-          <div class="check-item"><div class="check-dot ok">✓</div>Bank statement (12m)<span class="badge badge-green" style="margin-left:auto;">Parsed</span></div>
-          <div class="check-item"><div class="check-dot ok">✓</div>GST returns<span class="badge badge-green" style="margin-left:auto;">Verified</span></div>
-          <div class="check-item"><div class="check-dot ok">✓</div>Outlet geo-tag (FSA app)<span class="badge badge-green" style="margin-left:auto;">Captured</span></div>
-          <div class="check-item"><div class="check-dot ok">✓</div>Outlet photos (6 images)<span class="badge badge-green" style="margin-left:auto;">Uploaded</span></div>
-          <hr>
-          <button class="btn btn-primary step-btn" onclick="showTab('scoring')">
-            Run credit scoring model &rarr;
-          </button>
-        </div>
-      </div>
-    </div>
+<!-- ═══ SCORING ═══ -->
+<div id="sec-scoring" class="section">
+  <div class="sec-header">
+    <div class="sec-title">Credit Scoring Model</div>
+    <div class="sec-sub">Proprietary 6-factor HORECA-specific scoring — not a generic CIBIL check</div>
   </div>
-
-  <!-- ═══ TAB: SCORING ═══ -->
-  <div id="sec-scoring" class="section">
-    <div class="sec-header">
-      <div class="sec-title">Credit Scoring Model</div>
-      <div class="sec-sub">Proprietary 6-factor HORECA-specific scoring — not a generic CIBIL check</div>
-    </div>
-    <div class="g2">
-      <div>
-        <div class="card">
-          <div class="card-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            Factor Scores
-          </div>
-          <div id="factor-bars"></div>
-          <hr>
-          <div class="rf">
-            <div>
-              <div style="font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;">Composite score</div>
-              <div class="score-big" id="composite-val">—</div>
-              <div class="score-band" id="composite-band">Computing...</div>
-            </div>
-            <div>
-              <svg class="score-ring" viewBox="0 0 120 120">
-                <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="10"/>
-                <circle id="score-ring-fill" cx="60" cy="60" r="50" fill="none" stroke="#1a56db" stroke-width="10"
-                  stroke-dasharray="314" stroke-dashoffset="314" stroke-linecap="round"
-                  style="transition: stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);"/>
-              </svg>
-            </div>
-          </div>
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Factor Scores
         </div>
-      </div>
-      <div>
-        <div class="card">
-          <div class="card-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            Factor Breakdown
-          </div>
-          <div id="factor-details"></div>
-        </div>
-        <div class="card">
-          <div class="card-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-            Why this model is different
-          </div>
-          <p style="font-size:13px;color:var(--text-2);line-height:1.65;margin-bottom:12px;">Traditional NBFCs rely on CIBIL alone — ignoring the fact that most HORECA owners have thin credit files. Our model weights outlet economics (60% combined) and real sales data, creating a truly market-fit score for small-format restaurants and cafés.</p>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span class="tag">Seasonal cash flow aware</span>
-            <span class="tag">City-calibrated benchmarks</span>
-            <span class="tag">FSA-verified inputs</span>
-          </div>
-          <hr>
-          <button class="btn btn-primary step-btn" onclick="showTab('decision')">
-            View loan decision &rarr;
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══ TAB: DECISION ═══ -->
-  <div id="sec-decision" class="section">
-    <div class="sec-header">
-      <div class="sec-title">Loan Decision</div>
-      <div class="sec-sub">Eligibility, loan structure, risk controls &amp; engagement mechanics</div>
-    </div>
-    <div class="g2">
-      <div>
-        <div id="decision-hero-container"></div>
-        <div class="card">
-          <div class="card-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-            Loan Structure
-          </div>
-          <div class="g2" style="gap:10px; margin-bottom:14px;">
-            <div class="metric"><div class="metric-label">Loan amount</div><div class="metric-val blue">₹5,00,000</div></div>
-            <div class="metric"><div class="metric-label">Daily EMI</div><div class="metric-val blue">₹833</div></div>
-            <div class="metric"><div class="metric-label">Interest rate</div><div class="metric-val gold">19% p.a.</div></div>
-            <div class="metric"><div class="metric-label">Tenure</div><div class="metric-val" style="color:var(--text);">24 months</div></div>
-          </div>
-          <div style="background:rgba(245,166,35,0.06);border:1px solid rgba(245,166,35,0.15);border-radius:var(--radius);padding:12px 14px;font-size:12px;color:var(--text-2);line-height:1.6;">
-            ⚡ <strong style="color:var(--gold);">Flexible EMI:</strong> Pre-pay on good days (weekends, festivals) to earn skip credits. Use skip credits on slow days. No prepayment penalty.
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Risk Mitigation Stack
-          </div>
-          <div class="check-item"><div class="check-dot ok">✓</div>Hypothecation of kitchen equipment (SARFAESI)</div>
-          <div class="check-item"><div class="check-dot ok">✓</div>Security deposit as collateral</div>
-          <div class="check-item"><div class="check-dot ok">✓</div>PDC bounce — criminal deterrent (NI Act S.138)</div>
-          <div class="check-item"><div class="check-dot ok">✓</div>Credit Shield insurance</div>
-          <div class="check-item"><div class="check-dot ok">✓</div>CGTMSE scheme eligible</div>
-        </div>
-      </div>
-      <div>
-        <div class="card">
-          <div class="card-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            Gamification &amp; Engagement
-          </div>
-          <div class="acc">
-            <div class="acc-head" onclick="toggleAcc(this)">
-              <span>🎯 Reward points system</span>
-              <span class="acc-chevron">▾</span>
-            </div>
-            <div class="acc-body">Borrowers earn points for on-time and early EMI payments. Points unlock rate discounts on the next loan cycle, incentivising repeat behaviour and reducing churn. Top performers get featured in the app's leaderboard.</div>
-          </div>
-          <div class="acc">
-            <div class="acc-head" onclick="toggleAcc(this)">
-              <span>💳 Second loan premium</span>
-              <span class="acc-chevron">▾</span>
-            </div>
-            <div class="acc-body">Good borrowers receive a 10% cap premium on the second loan, lower interest rate, and faster processing — creating a loyalty flywheel. Each repaid loan is a labelled data point that improves the model.</div>
-          </div>
-          <div class="acc">
-            <div class="acc-head" onclick="toggleAcc(this)">
-              <span>📱 All-in-one app operations</span>
-              <span class="acc-chevron">▾</span>
-            </div>
-            <div class="acc-body">EMI payments, distributor leads, FSA geo-tags, MOM capture, outlet photos, and reward redemption all happen in the in-house app. This creates a proprietary data moat — a closed loop no competitor can replicate.</div>
-          </div>
-          <div class="acc">
-            <div class="acc-head" onclick="toggleAcc(this)">
-              <span>🔄 Flexible repayment logic</span>
-              <span class="acc-chevron">▾</span>
-            </div>
-            <div class="acc-body">Pre-pay on high-revenue days (weekends, festivals) to earn skip credits. Use skip credits on slow days — fully aligned with HORECA's seasonal cash flow rhythm. Daily EMI keeps collection velocity high without stress.</div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11a2 2 0 012 2v3m-5 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-            Disbursement Channel
-          </div>
-          <p style="font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:12px;">Loan disbursed <strong style="color:var(--text);">directly to verified suppliers</strong> — not cash to owner. Eliminates misuse risk entirely while creating a verified vendor ecosystem.</p>
+        <div id="factor-bars"></div>
+        <hr>
+        <div class="rf">
           <div>
-            <span class="tag">Raw materials supplier</span>
-            <span class="tag">Kitchen equipment vendor</span>
-            <span class="tag">Interior contractor</span>
-            <span class="tag">Rental payment</span>
-            <span class="tag">Employee salary</span>
+            <div style="font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;">Composite score</div>
+            <div class="score-big" id="composite-val">—</div>
+            <div class="score-band" id="composite-band">Submit application first</div>
           </div>
-          <hr>
-          <button class="btn btn-primary step-btn" onclick="showTab('learning')">
-            See AI learning engine &rarr;
-          </button>
+          <div>
+            <svg class="score-ring" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="10"/>
+              <circle id="score-ring-fill" cx="60" cy="60" r="50" fill="none" stroke="#1a56db" stroke-width="10"
+                stroke-dasharray="314" stroke-dashoffset="314" stroke-linecap="round"
+                style="transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);"/>
+            </svg>
+          </div>
         </div>
       </div>
     </div>
+    <div>
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Factor Breakdown
+        </div>
+        <div id="factor-details"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Why this model is different</div>
+        <p style="font-size:13px;color:var(--text-2);line-height:1.65;margin-bottom:12px;">Traditional NBFCs rely on CIBIL alone — ignoring that most HORECA owners have thin credit files. Our model weights outlet economics (60% combined) and real sales data, creating a truly market-fit score for small-format restaurants and cafés.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="tag">Seasonal cash flow aware</span>
+          <span class="tag">City-calibrated benchmarks</span>
+          <span class="tag">FSA-verified inputs</span>
+          <span class="tag">HORECA-specific weights</span>
+        </div>
+        <hr>
+        <button class="btn btn-primary step-btn" onclick="showTab('decision')">View loan decision →</button>
+      </div>
+    </div>
   </div>
+</div>
 
-  <!-- ═══ TAB: LEARNING ═══ -->
-  <div id="sec-learning" class="section">
-    <div class="sec-header">
-      <div class="sec-title">AI Learning Engine</div>
-      <div class="sec-sub">Reinforcement loop: every loan outcome retrains the model — a proprietary data moat</div>
+<!-- ═══ DECISION ═══ -->
+<div id="sec-decision" class="section">
+  <div class="sec-header">
+    <div class="sec-title">Loan Decision</div>
+    <div class="sec-sub">Eligibility, loan structure, risk controls &amp; engagement mechanics</div>
+  </div>
+  <div class="g2">
+    <div>
+      <div id="decision-hero-container"></div>
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          Loan Structure
+        </div>
+        <div class="g2" style="gap:10px;margin-bottom:14px;">
+          <div class="metric"><div class="metric-label">Loan amount</div><div class="metric-val blue" id="d-amount">₹—</div></div>
+          <div class="metric"><div class="metric-label">Daily EMI</div><div class="metric-val blue" id="d-emi">₹—</div></div>
+          <div class="metric"><div class="metric-label">Interest rate</div><div class="metric-val gold">19% p.a.</div></div>
+          <div class="metric"><div class="metric-label">Tenure</div><div class="metric-val" style="color:var(--text);">24 months</div></div>
+        </div>
+        <div style="background:rgba(245,166,35,0.06);border:1px solid rgba(245,166,35,0.15);border-radius:var(--radius);padding:12px 14px;font-size:12px;color:var(--text-2);line-height:1.6;">
+          ⚡ <strong style="color:var(--gold);">Flexible EMI:</strong> Pre-pay on good days (weekends, festivals) to earn skip credits. Use skip credits on slow days. No prepayment penalty.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Risk Mitigation Stack
+        </div>
+        <div class="check-item"><div class="check-dot ok">✓</div>Hypothecation of kitchen equipment (SARFAESI)</div>
+        <div class="check-item"><div class="check-dot ok">✓</div>Security deposit as collateral</div>
+        <div class="check-item"><div class="check-dot ok">✓</div>PDC bounce — criminal deterrent (NI Act S.138)</div>
+        <div class="check-item"><div class="check-dot ok">✓</div>Credit Shield insurance</div>
+        <div class="check-item"><div class="check-dot ok">✓</div>CGTMSE scheme eligible</div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">🌟 Gamification &amp; Engagement</div>
+        <div class="acc"><div class="acc-head" onclick="toggleAcc(this)"><span>🎯 Reward points system</span><span class="acc-chevron">▾</span></div><div class="acc-body">Borrowers earn points for on-time and early EMI payments. Points unlock rate discounts on the next loan cycle, incentivising repeat behaviour and reducing churn.</div></div>
+        <div class="acc"><div class="acc-head" onclick="toggleAcc(this)"><span>💳 Second loan premium</span><span class="acc-chevron">▾</span></div><div class="acc-body">Good borrowers receive a 10% cap premium on the second loan, lower interest rate, and faster processing — creating a loyalty flywheel.</div></div>
+        <div class="acc"><div class="acc-head" onclick="toggleAcc(this)"><span>📱 All-in-one app operations</span><span class="acc-chevron">▾</span></div><div class="acc-body">EMI payments, distributor leads, FSA geo-tags, MOM capture, outlet photos, and reward redemption all happen in the in-house app — a proprietary data moat no competitor can replicate.</div></div>
+        <div class="acc"><div class="acc-head" onclick="toggleAcc(this)"><span>🔄 Flexible repayment logic</span><span class="acc-chevron">▾</span></div><div class="acc-body">Pre-pay on high-revenue days (weekends, festivals) to earn skip credits. Use skip credits on slow days — fully aligned with HORECA's seasonal cash flow. Daily EMI keeps collection velocity high without stress.</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🚚 Disbursement Channel</div>
+        <p style="font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:12px;">Loan disbursed <strong style="color:var(--text);">directly to verified suppliers</strong> — not cash to owner. Eliminates misuse risk entirely while creating a verified vendor ecosystem.</p>
+        <div>
+          <span class="tag">Raw materials supplier</span>
+          <span class="tag">Kitchen equipment vendor</span>
+          <span class="tag">Interior contractor</span>
+          <span class="tag">Rental payment</span>
+          <span class="tag">Employee salary</span>
+        </div>
+        <hr>
+        <button class="btn btn-primary step-btn" onclick="showTab('learning')">See AI learning engine →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LEARNING ═══ -->
+<div id="sec-learning" class="section">
+  <div class="sec-header">
+    <div class="sec-title">AI Learning Engine</div>
+    <div class="sec-sub">Reinforcement loop: every loan outcome retrains the model — a proprietary data moat</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Model accuracy timeline (18 months)</div>
+    <div class="timeline">
+      <div class="tl-block tl-done"><div class="tl-time">Month 0–3</div><div class="tl-label">Baseline model</div><div class="tl-sub">Rule-based scoring v1</div></div>
+      <div class="tl-block tl-done"><div class="tl-time">Month 3–6</div><div class="tl-label">First feedback</div><div class="tl-sub">EMI patterns collected</div></div>
+      <div class="tl-block tl-active"><div class="tl-time">Month 6–9</div><div class="tl-label">Model retraining</div><div class="tl-sub">Repayment signals fed in</div></div>
+      <div class="tl-block"><div class="tl-time">Month 9–12</div><div class="tl-label">Segment tuning</div><div class="tl-sub">City &amp; format-level weights</div></div>
+      <div class="tl-block"><div class="tl-time">Month 12–18</div><div class="tl-label">Predictive model</div><div class="tl-sub">Delinquency early warning</div></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Data signals the model learns from</div>
+      <div class="rf" style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--text-2);">EMI payment timing (early / late)</span><span class="badge badge-blue">High weight</span></div>
+      <div class="rf" style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--text-2);">Pre-pay frequency</span><span class="badge badge-blue">High weight</span></div>
+      <div class="rf" style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--text-2);">Sales trend (app-reported)</span><span class="badge badge-gold">Medium</span></div>
+      <div class="rf" style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--text-2);">UPI / POS transaction data</span><span class="badge badge-gold">Medium</span></div>
+      <div class="rf" style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--text-2);">FSA visit notes &amp; photos</span><span class="badge badge-amber">Supporting</span></div>
+      <div class="rf" style="padding:8px 0;font-size:13px;"><span style="color:var(--text-2);">Distributor engagement score</span><span class="badge badge-amber">Supporting</span></div>
     </div>
     <div class="card">
-      <div class="card-title">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-        Model accuracy timeline (18 months)
-      </div>
-      <div class="timeline">
-        <div class="tl-block tl-done">
-          <div class="tl-time">Month 0–3</div>
-          <div class="tl-label">Baseline model</div>
-          <div class="tl-sub">Rule-based scoring v1</div>
-        </div>
-        <div class="tl-block tl-done">
-          <div class="tl-time">Month 3–6</div>
-          <div class="tl-label">First feedback</div>
-          <div class="tl-sub">EMI patterns collected</div>
-        </div>
-        <div class="tl-block tl-active">
-          <div class="tl-time">Month 6–9</div>
-          <div class="tl-label">Model retraining</div>
-          <div class="tl-sub">Repayment signals fed in</div>
-        </div>
-        <div class="tl-block">
-          <div class="tl-time">Month 9–12</div>
-          <div class="tl-label">Segment tuning</div>
-          <div class="tl-sub">City &amp; format-level weights</div>
-        </div>
-        <div class="tl-block">
-          <div class="tl-time">Month 12–18</div>
-          <div class="tl-label">Predictive model</div>
-          <div class="tl-sub">Delinquency early warning</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="g2">
-      <div>
-        <div class="card">
-          <div class="card-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
-            Data signals the model learns from
-          </div>
-          <div class="rf" style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--text-2);">EMI payment timing (early / late)</span><span class="badge badge-blue">High weight</span></div>
-          <div class="rf" style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--text-2);">Pre-pay frequency</span><span class="badge badge-blue">High weight</span></div>
-          <div class="rf" style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--text-2);">Sales trend (app-reported)</span><span class="badge badge-gold">Medium</span></div>
-          <div class="rf" style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--text-2);">UPI / POS transaction data</span><span class="badge badge-gold">Medium</span></div>
-          <div class="rf" style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--text-2);">FSA visit notes &amp; photos</span><span class="badge badge-amber">Supporting</span></div>
-          <div class="rf" style="padding:8px 0;font-size:13px;"><span style="color:var(--text-2);">Distributor engagement score</span><span class="badge badge-amber">Supporting</span></div>
-        </div>
-      </div>
-      <div>
-        <div class="card">
-          <div class="card-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            Prediction accuracy — simulated
-          </div>
-          <div class="prog-wrap">
-            <div class="prog-head"><span style="color:var(--text-2);">Month 0 — baseline</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;">62%</span></div>
-            <div class="prog-track"><div class="prog-fill" style="width:62%;background:var(--text-3);"></div></div>
-          </div>
-          <div class="prog-wrap">
-            <div class="prog-head"><span style="color:var(--text-2);">Month 6 — post feedback loop</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;">74%</span></div>
-            <div class="prog-track"><div class="prog-fill" style="width:74%;background:#3b82f6;"></div></div>
-          </div>
-          <div class="prog-wrap">
-            <div class="prog-head"><span style="color:var(--text-2);">Month 12 — segment tuned</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;">83%</span></div>
-            <div class="prog-track"><div class="prog-fill" style="width:83%;background:#1a56db;"></div></div>
-          </div>
-          <div class="prog-wrap">
-            <div class="prog-head"><span style="color:var(--text-2);">Month 18 — predictive</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--green);">91%</span></div>
-            <div class="prog-track"><div class="prog-fill" style="width:91%;background:var(--green);"></div></div>
-          </div>
-          <div style="margin-top:12px;font-size:12px;color:var(--text-3);line-height:1.6;">Each loan cycle creates labelled good/bad outcomes that retrain the model — a data flywheel no competitor can replicate without years of origination history.</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
-        Borrower classification — final model output
-      </div>
-      <div class="g3" style="gap:12px;">
-        <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);border-radius:var(--radius);padding:18px;">
-          <div style="font-size:24px;margin-bottom:8px;">🟢</div>
-          <div style="font-size:14px;font-weight:600;color:var(--green);margin-bottom:6px;">Good borrower</div>
-          <p style="font-size:12px;color:var(--text-2);line-height:1.6;">Consistent EMI, pre-pays often, growing sales. Eligible for second loan at 10% premium cap + rate discount via reward points.</p>
-        </div>
-        <div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:var(--radius);padding:18px;">
-          <div style="font-size:24px;margin-bottom:8px;">🟡</div>
-          <div style="font-size:14px;font-weight:600;color:var(--amber);margin-bottom:6px;">Watch borrower</div>
-          <p style="font-size:12px;color:var(--text-2);line-height:1.6;">Occasional delays. FSA visits triggered. EMI restructure offered. Distributor &amp; landlord loop activated. Model monitors closely.</p>
-        </div>
-        <div style="background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-radius:var(--radius);padding:18px;">
-          <div style="font-size:24px;margin-bottom:8px;">🔴</div>
-          <div style="font-size:14px;font-weight:600;color:var(--red);margin-bottom:6px;">Bad borrower</div>
-          <p style="font-size:12px;color:var(--text-2);line-height:1.6;">Consistent default. SARFAESI / PDC notices issued. Collateral liquidation. NPA classification. Negative label fed to model.</p>
-        </div>
-      </div>
-      <hr>
-      <button class="btn btn-primary step-btn" onclick="showTab('portfolio')">
-        View portfolio dashboard &rarr;
-      </button>
+      <div class="card-title">Prediction accuracy — simulated</div>
+      <div class="prog-wrap"><div class="prog-head"><span style="color:var(--text-2);">Month 0 — baseline</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;">62%</span></div><div class="prog-track"><div class="prog-fill" style="width:62%;background:var(--text-3);"></div></div></div>
+      <div class="prog-wrap"><div class="prog-head"><span style="color:var(--text-2);">Month 6 — post feedback</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;">74%</span></div><div class="prog-track"><div class="prog-fill" style="width:74%;background:#3b82f6;"></div></div></div>
+      <div class="prog-wrap"><div class="prog-head"><span style="color:var(--text-2);">Month 12 — segment tuned</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;">83%</span></div><div class="prog-track"><div class="prog-fill" style="width:83%;background:#1a56db;"></div></div></div>
+      <div class="prog-wrap"><div class="prog-head"><span style="color:var(--text-2);">Month 18 — predictive</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--green);">91%</span></div><div class="prog-track"><div class="prog-fill" style="width:91%;background:var(--green);"></div></div></div>
+      <div style="margin-top:12px;font-size:12px;color:var(--text-3);line-height:1.6;">Each loan cycle creates labelled good/bad outcomes that retrain the model — a data flywheel no competitor can replicate without years of origination history.</div>
     </div>
   </div>
-
-  <!-- ═══ TAB: PORTFOLIO ═══ -->
-  <div id="sec-portfolio" class="section">
-    <div class="sec-header">
-      <div class="sec-title">Portfolio Dashboard</div>
-      <div class="sec-sub">Live AUM overview, borrower health &amp; segment breakdown</div>
-    </div>
-    <div class="g6" style="margin-bottom:16px;">
-      <div class="metric"><div class="metric-label">Total AUM</div><div class="metric-val blue" style="font-size:18px;">₹4.2Cr</div></div>
-      <div class="metric"><div class="metric-label">Active borrowers</div><div class="metric-val" style="color:var(--text);font-size:18px;">87</div></div>
-      <div class="metric"><div class="metric-label">On-time rate</div><div class="metric-val green" style="font-size:18px;">93%</div></div>
-      <div class="metric"><div class="metric-label">Watch list</div><div class="metric-val amber" style="font-size:18px;">6</div></div>
-      <div class="metric"><div class="metric-label">NPA accounts</div><div class="metric-val red" style="font-size:18px;">2</div></div>
-      <div class="metric"><div class="metric-label">Avg yield</div><div class="metric-val gold" style="font-size:18px;">19.2%</div></div>
-    </div>
-
-    <div class="g2">
-      <div>
-        <div class="card">
-          <div class="card-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-            Borrower classification
-          </div>
-          <div class="prog-wrap">
-            <div class="prog-head"><span>🟢 Good borrowers</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--green);">71 (82%)</span></div>
-            <div class="prog-track"><div class="prog-fill" style="width:82%;background:var(--green);"></div></div>
-          </div>
-          <div class="prog-wrap">
-            <div class="prog-head"><span>🟡 Watch borrowers</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--amber);">8 (9%)</span></div>
-            <div class="prog-track"><div class="prog-fill" style="width:9%;background:var(--amber);"></div></div>
-          </div>
-          <div class="prog-wrap">
-            <div class="prog-head"><span>🔴 NPA / bad</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--red);">3 (3%)</span></div>
-            <div class="prog-track"><div class="prog-fill" style="width:3%;background:var(--red);"></div></div>
-          </div>
-          <div class="prog-wrap">
-            <div class="prog-head"><span style="color:var(--text-2);">✅ Repaid (closed)</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--blue-2);">5 (6%)</span></div>
-            <div class="prog-track"><div class="prog-fill" style="width:6%;background:var(--blue-2);"></div></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            Distribution by HORECA segment
-          </div>
-          <div class="bucket-row"><span class="bucket-name">Casual dining</span><div class="bucket-bar-wrap"><div class="bucket-bar" style="width:52%;background:#1a56db;"></div></div><span class="bucket-pct">52%</span></div>
-          <div class="bucket-row"><span class="bucket-name">QSR</span><div class="bucket-bar-wrap"><div class="bucket-bar" style="width:19%;background:#3b82f6;"></div></div><span class="bucket-pct">19%</span></div>
-          <div class="bucket-row"><span class="bucket-name">Cafés</span><div class="bucket-bar-wrap"><div class="bucket-bar" style="width:14%;background:#60a5fa;"></div></div><span class="bucket-pct">14%</span></div>
-          <div class="bucket-row"><span class="bucket-name">Pubs / bars</span><div class="bucket-bar-wrap"><div class="bucket-bar" style="width:10%;background:#93c5fd;"></div></div><span class="bucket-pct">10%</span></div>
-          <div class="bucket-row"><span class="bucket-name">Others</span><div class="bucket-bar-wrap"><div class="bucket-bar" style="width:5%;background:var(--text-3);"></div></div><span class="bucket-pct">5%</span></div>
-          <hr>
-          <div style="font-size:12px;color:var(--text-3);">Target: ₹50Cr AUM across 5 cities by end of Year 2.</div>
-        </div>
+  <div class="card">
+    <div class="card-title">Borrower classification — final model output</div>
+    <div class="g3" style="gap:12px;">
+      <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);border-radius:var(--radius);padding:18px;">
+        <div style="font-size:24px;margin-bottom:8px;">🟢</div>
+        <div style="font-size:14px;font-weight:600;color:var(--green);margin-bottom:6px;">Good borrower</div>
+        <p style="font-size:12px;color:var(--text-2);line-height:1.6;">Consistent EMI, pre-pays often, growing sales. Eligible for second loan at 10% premium cap + rate discount via reward points.</p>
       </div>
-      <div>
-        <div class="card">
-          <div class="card-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            Active loan book (sample)
-          </div>
-          <table class="tbl">
-            <thead>
-              <tr>
-                <th>Borrower</th>
-                <th>Segment</th>
-                <th>Loan</th>
-                <th>DPD</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>Sharma's Café, Mumbai</td><td>Café</td><td>₹5L</td><td>0</td><td><span class="badge badge-green">Good</span></td></tr>
-              <tr><td>Biryani House, Pune</td><td>Casual dining</td><td>₹3L</td><td>0</td><td><span class="badge badge-green">Good</span></td></tr>
-              <tr><td>Pizza Point QSR, Mumbai</td><td>QSR</td><td>₹2L</td><td>12</td><td><span class="badge badge-amber">Watch</span></td></tr>
-              <tr><td>Raj Bar & Lounge, Delhi</td><td>Bar</td><td>₹4L</td><td>0</td><td><span class="badge badge-green">Good</span></td></tr>
-              <tr><td>South Spice, Chennai</td><td>Casual dining</td><td>₹5L</td><td>45</td><td><span class="badge badge-red">NPA</span></td></tr>
-              <tr><td>Brew Club, Bangalore</td><td>Café</td><td>₹3L</td><td>0</td><td><span class="badge badge-blue">Repaid</span></td></tr>
-            </tbody>
-          </table>
+      <div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:var(--radius);padding:18px;">
+        <div style="font-size:24px;margin-bottom:8px;">🟡</div>
+        <div style="font-size:14px;font-weight:600;color:var(--amber);margin-bottom:6px;">Watch borrower</div>
+        <p style="font-size:12px;color:var(--text-2);line-height:1.6;">Occasional delays. FSA visits triggered. EMI restructure offered. Distributor &amp; landlord loop activated. Model monitors closely.</p>
+      </div>
+      <div style="background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-radius:var(--radius);padding:18px;">
+        <div style="font-size:24px;margin-bottom:8px;">🔴</div>
+        <div style="font-size:14px;font-weight:600;color:var(--red);margin-bottom:6px;">Bad borrower</div>
+        <p style="font-size:12px;color:var(--text-2);line-height:1.6;">Consistent default. SARFAESI / PDC notices issued. Collateral liquidation. NPA classification. Negative label fed to model.</p>
+      </div>
+    </div>
+    <hr>
+    <button class="btn btn-primary step-btn" onclick="showTab('portfolio')">View loan book →</button>
+  </div>
+</div>
+
+<!-- ═══ PORTFOLIO ═══ -->
+<div id="sec-portfolio" class="section">
+  <div class="sec-header">
+    <div class="sec-title">Loan Book</div>
+    <div class="sec-sub">Live book size overview, borrower health &amp; segment breakdown</div>
+  </div>
+  <div class="g6" style="margin-bottom:16px;">
+    <div class="metric"><div class="metric-label">Total loan book</div><div class="metric-val blue" style="font-size:18px;">₹4.2Cr</div></div>
+    <div class="metric"><div class="metric-label">Active borrowers</div><div class="metric-val" style="color:var(--text);font-size:18px;">87</div></div>
+    <div class="metric"><div class="metric-label">On-time rate</div><div class="metric-val green" style="font-size:18px;">93%</div></div>
+    <div class="metric"><div class="metric-label">Watch list</div><div class="metric-val amber" style="font-size:18px;">6</div></div>
+    <div class="metric"><div class="metric-label">NPA accounts</div><div class="metric-val red" style="font-size:18px;">2</div></div>
+    <div class="metric"><div class="metric-label">Avg yield</div><div class="metric-val gold" style="font-size:18px;">19.2%</div></div>
+  </div>
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="card-title">Borrower classification</div>
+        <div class="prog-wrap"><div class="prog-head"><span>🟢 Good borrowers</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--green);">71 (82%)</span></div><div class="prog-track"><div class="prog-fill" style="width:82%;background:var(--green);"></div></div></div>
+        <div class="prog-wrap"><div class="prog-head"><span>🟡 Watch borrowers</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--amber);">8 (9%)</span></div><div class="prog-track"><div class="prog-fill" style="width:9%;background:var(--amber);"></div></div></div>
+        <div class="prog-wrap"><div class="prog-head"><span>🔴 NPA / bad</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--red);">3 (3%)</span></div><div class="prog-track"><div class="prog-fill" style="width:3%;background:var(--red);"></div></div></div>
+        <div class="prog-wrap"><div class="prog-head"><span style="color:var(--text-2);">✅ Repaid (closed)</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--blue-2);">5 (6%)</span></div><div class="prog-track"><div class="prog-fill" style="width:6%;background:var(--blue-2);"></div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Distribution by HORECA segment</div>
+        <div class="bucket-row"><span class="bucket-name">Casual dining</span><div class="bucket-bar-wrap"><div class="bucket-bar" style="width:52%;background:#1a56db;"></div></div><span class="bucket-pct">52%</span></div>
+        <div class="bucket-row"><span class="bucket-name">QSR</span><div class="bucket-bar-wrap"><div class="bucket-bar" style="width:19%;background:#3b82f6;"></div></div><span class="bucket-pct">19%</span></div>
+        <div class="bucket-row"><span class="bucket-name">Cafés</span><div class="bucket-bar-wrap"><div class="bucket-bar" style="width:14%;background:#60a5fa;"></div></div><span class="bucket-pct">14%</span></div>
+        <div class="bucket-row"><span class="bucket-name">Pubs / bars</span><div class="bucket-bar-wrap"><div class="bucket-bar" style="width:10%;background:#93c5fd;"></div></div><span class="bucket-pct">10%</span></div>
+        <div class="bucket-row"><span class="bucket-name">Others</span><div class="bucket-bar-wrap"><div class="bucket-bar" style="width:5%;background:var(--text-3);"></div></div><span class="bucket-pct">5%</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">Active loan book (sample)</div>
+        <table class="tbl">
+          <thead><tr><th>Borrower</th><th>Segment</th><th>Loan</th><th>DPD</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Sharma's Café, Mumbai</td><td>Café</td><td>₹5L</td><td>0</td><td><span class="badge badge-green">Good</span></td></tr>
+            <tr><td>Biryani House, Pune</td><td>Casual dining</td><td>₹3L</td><td>0</td><td><span class="badge badge-green">Good</span></td></tr>
+            <tr><td>Pizza Point QSR, Mumbai</td><td>QSR</td><td>₹2L</td><td>12</td><td><span class="badge badge-amber">Watch</span></td></tr>
+            <tr><td>Raj Bar &amp; Lounge, Delhi</td><td>Bar</td><td>₹4L</td><td>0</td><td><span class="badge badge-green">Good</span></td></tr>
+            <tr><td>South Spice, Chennai</td><td>Casual dining</td><td>₹5L</td><td>45</td><td><span class="badge badge-red">NPA</span></td></tr>
+            <tr><td>Brew Club, Bangalore</td><td>Café</td><td>₹3L</td><td>0</td><td><span class="badge badge-blue">Repaid</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card" style="background:linear-gradient(135deg,rgba(26,86,219,0.15),rgba(245,166,35,0.08));border-color:rgba(26,86,219,0.2);">
+        <div class="card-title">🚀 Growth targets</div>
+        <div class="g2" style="gap:10px;">
+          <div class="metric"><div class="metric-label">Year 1 loan book</div><div class="metric-val blue" style="font-size:16px;">₹100Cr</div></div>
+          <div class="metric"><div class="metric-label">Year 2 loan book</div><div class="metric-val gold" style="font-size:16px;">₹350Cr</div></div>
+          <div class="metric"><div class="metric-label">Cities — Year 1</div><div class="metric-val" style="color:var(--text);font-size:16px;">2 cities</div></div>
+          <div class="metric"><div class="metric-label">Cities — Year 2</div><div class="metric-val" style="color:var(--text);font-size:16px;">5 cities</div></div>
         </div>
-        <div class="card" style="background:linear-gradient(135deg,rgba(26,86,219,0.15),rgba(245,166,35,0.08));border-color:rgba(26,86,219,0.2);">
-          <div class="card-title">🚀 Growth target</div>
-          <div class="g2" style="gap:10px;">
-            <div class="metric"><div class="metric-label">Year 1 target</div><div class="metric-val blue" style="font-size:16px;">₹15Cr AUM</div></div>
-            <div class="metric"><div class="metric-label">Year 2 target</div><div class="metric-val gold" style="font-size:16px;">₹50Cr AUM</div></div>
-            <div class="metric"><div class="metric-label">Cities — Year 1</div><div class="metric-val" style="color:var(--text);font-size:16px;">2 cities</div></div>
-            <div class="metric"><div class="metric-label">Cities — Year 2</div><div class="metric-val" style="color:var(--text);font-size:16px;">5 cities</div></div>
-          </div>
-          <hr>
-          <div style="font-size:12px;color:var(--text-3);line-height:1.6;">India's organized HORECA segment has 5L+ outlets. Even 0.5% penetration at avg ₹3L ticket = ₹750Cr addressable market in Phase 1.</div>
-        </div>
+        <hr>
+        <div style="font-size:12px;color:var(--text-3);line-height:1.6;">India's organized HORECA segment has 5L+ outlets. Even 0.5% penetration at avg ₹3L ticket = ₹750Cr addressable market in Phase 1.</div>
       </div>
     </div>
   </div>
+</div>
 
 </div><!-- /main -->
 
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
 <script>
-const factors = [
-  { label: "Outlet margin",    weight: 0.30, score: 4, color: "#1a56db", detail: "Net profit margin 22% — between 20–25% band",    sub: "Calculation: ₹7.2L sales × 22% = ₹1.58L monthly margin" },
-  { label: "Q-Q sales growth", weight: 0.30, score: 4, color: "#1a56db", detail: "Avg Q-Q growth 14% — above 10% threshold",        sub: "Q1→Q2: +12%, Q2→Q3: +16%, Q3→Q4: +14%" },
-  { label: "Sales volume",     weight: 0.20, score: 4, color: "#3b82f6", detail: "Monthly sales ₹7.2L — in ₹7L–₹10L band (score 4)", sub: "12-month bank statement verified by AI parser" },
-  { label: "Location potential",weight: 0.10, score: 4, color: "#60a5fa", detail: "High Street location — strong captive foot traffic", sub: "FSA geo-tagged; dense residential & office catchment" },
-  { label: "Ambience / outlook",weight: 0.05, score: 3, color: "#f5a623", detail: "2 positive + 1 avg indicator",                    sub: "Good upkeep, average décor, strong reviewed menu" },
-  { label: "Owner CIBIL",      weight: 0.05, score: 4, color: "#3b82f6", detail: "CIBIL 742 — in 730–760 band (score 4)",            sub: "No defaults in last 36 months; 2 active credit lines" },
-];
+// ── APP STATE ──
+const state = {
+  ownerName:'', monthlySales:0, netMargin:0, loanAmount:0,
+  qqGrowth:0, cibil:0, locationType:'', seats:0,
+  uploads:{ aadhaar:false, pan:false, bank:false, gst:false, outlet:false }
+};
 
-function computeComposite() {
-  return factors.reduce((acc, f) => acc + f.score * f.weight, 0);
-}
-
-function renderScoring() {
-  const bars = document.getElementById('factor-bars');
-  const details = document.getElementById('factor-details');
-  bars.innerHTML = '';
-  details.innerHTML = '';
-
-  factors.forEach(f => {
-    const pct = (f.score / 5) * 100;
-    bars.innerHTML += `
-      <div class="score-row">
-        <div class="score-row-head">
-          <span class="score-row-label">${f.label}</span>
-          <span class="score-row-val">${f.score}/5 <span style="color:var(--text-3);">(${(f.weight*100).toFixed(0)}%)</span></span>
-        </div>
-        <div class="score-track"><div class="score-fill" style="width:${pct}%;background:${f.color};"></div></div>
-      </div>`;
-
-    details.innerHTML += `
-      <div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
-        <div style="font-size:12px;font-weight:500;margin-bottom:3px;color:var(--text);">${f.label} — <span style="color:${f.color};">${f.score}/5</span></div>
-        <div style="font-size:12px;color:var(--text-2);margin-bottom:2px;">${f.detail}</div>
-        <div style="font-size:11px;color:var(--text-3);">${f.sub}</div>
-      </div>`;
-  });
-  details.innerHTML = details.innerHTML.replace(/(<div[^>]*>){1}(?=.*border-bottom.*$)/,'');
-
-  const comp = computeComposite();
-  document.getElementById('composite-val').textContent = comp.toFixed(2);
-
-  let band = '';
-  if (comp >= 4) band = 'Approved — up to 60% of monthly margin';
-  else if (comp >= 3.5) band = 'Approved — up to 40% of monthly margin';
-  else if (comp >= 3) band = 'Conditional — working capital only, 6 months';
-  else band = 'Below threshold — not eligible';
-  document.getElementById('composite-band').textContent = band;
-
-  const ring = document.getElementById('score-ring-fill');
-  const circumference = 314;
-  const offset = circumference - (comp / 5) * circumference;
-  setTimeout(() => { ring.style.strokeDashoffset = offset; }, 200);
-  ring.style.stroke = comp >= 4 ? '#10b981' : comp >= 3 ? '#f5a623' : '#ef4444';
-}
-
-function renderDecision() {
-  const comp = computeComposite();
-  const container = document.getElementById('decision-hero-container');
-  let html = '';
-  if (comp >= 4) {
-    html = `<div class="decision-hero decision-approved">
-      <div class="decision-icon">✅</div>
-      <div class="decision-title">Approved</div>
-      <div class="decision-sub">Score ${comp.toFixed(2)} ≥ 4.0 — eligible for up to 60% of monthly margin as daily EMI over 24 months</div>
-    </div>`;
-  } else if (comp >= 3.5) {
-    html = `<div class="decision-hero decision-approved">
-      <div class="decision-icon">✅</div>
-      <div class="decision-title">Approved (standard)</div>
-      <div class="decision-sub">Score ${comp.toFixed(2)} ≥ 3.5 — eligible for up to 40% of monthly margin as daily EMI over 24 months</div>
-    </div>`;
-  } else if (comp >= 3) {
-    html = `<div class="decision-hero decision-review">
-      <div class="decision-icon">⚠️</div>
-      <div class="decision-title">Conditional approval</div>
-      <div class="decision-sub">Score ${comp.toFixed(2)} — working capital loan, up to 30% of margin, 6-month tenure only</div>
-    </div>`;
-  } else {
-    html = `<div class="decision-hero decision-reject">
-      <div class="decision-icon">❌</div>
-      <div class="decision-title">Not eligible</div>
-      <div class="decision-sub">Score ${comp.toFixed(2)} < 3.0 — improve financials and re-apply after 90 days</div>
-    </div>`;
-  }
-  container.innerHTML = html;
-}
-
-function showTab(tab) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.getElementById('sec-' + tab).classList.add('active');
-  const tabMap = { application: 0, scoring: 1, decision: 2, learning: 3, portfolio: 4 };
-  const idx = tabMap[tab];
-  const steps = ['ps1','ps2','ps3','ps4','ps5'];
-  steps.forEach((id, i) => {
-    const el = document.getElementById(id);
+// ── TAB NAVIGATION ──
+function showTab(tab){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+tab).classList.add('active');
+  const map={application:0,scoring:1,decision:2,learning:3,portfolio:4};
+  const idx=map[tab];
+  ['ps1','ps2','ps3','ps4','ps5'].forEach((id,i)=>{
+    const el=document.getElementById(id);
     el.classList.remove('done','active-step');
-    if (i < idx) el.classList.add('done');
-    if (i === idx) el.classList.add('active-step');
+    if(i<idx) el.classList.add('done');
+    if(i===idx) el.classList.add('active-step');
   });
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
-function toggleAcc(el) {
-  const body = el.nextElementSibling;
-  const chevron = el.querySelector('.acc-chevron');
-  const isOpen = body.classList.contains('open');
-  body.classList.toggle('open', !isOpen);
-  chevron.classList.toggle('open', !isOpen);
+// ── TOAST ──
+function showToast(msg,dur=3000){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
 }
 
-renderScoring();
-renderDecision();
+// ── AADHAAR FORMAT ──
+function formatAadhaar(el){
+  let v=el.value.replace(/\D/g,'').substring(0,12);
+  el.value=v.replace(/(\d{4})(\d{0,4})(\d{0,4})/,(_,a,b,c)=>[a,b,c].filter(Boolean).join(' '));
+}
+
+// ── FINANCIAL DISPLAY UPDATE ──
+function updateFinancials(){
+  const sales=parseFloat(document.getElementById('monthlySales').value)||0;
+  const margin=parseFloat(document.getElementById('netMargin').value)||0;
+  const loan=parseFloat(document.getElementById('loanAmount').value)||0;
+  state.monthlySales=sales; state.netMargin=margin; state.loanAmount=loan;
+  document.getElementById('disp-sales').textContent=sales?'₹'+formatINR(sales):'₹—';
+  document.getElementById('disp-margin').textContent=margin?margin+'%':'—%';
+  document.getElementById('disp-loan').textContent=loan?'₹'+formatINR(loan):'₹—';
+  updateScoring();
+}
+
+function formatINR(n){
+  if(n>=10000000) return (n/10000000).toFixed(1)+'Cr';
+  if(n>=100000) return (n/100000).toFixed(1)+'L';
+  if(n>=1000) return (n/1000).toFixed(0)+'K';
+  return n.toString();
+}
+
+// ── CIBIL BADGE ──
+function updateCibilBadge(){ state.cibil=parseFloat(document.getElementById('cibil').value)||0; updateScoring(); }
+
+// ── UPLOAD HANDLER ──
+function handleUpload(input,previewId,countId){
+  const files=Array.from(input.files);
+  if(!files.length) return;
+  const preview=document.getElementById(previewId);
+  const count=document.getElementById(countId);
+  preview.innerHTML='';
+  files.forEach(f=>{
+    if(f.type.startsWith('image/')){
+      const img=document.createElement('img');
+      img.className='preview-thumb';
+      img.src=URL.createObjectURL(f);
+      preview.appendChild(img);
+    } else {
+      const ph=document.createElement('div');
+      ph.className='preview-placeholder';
+      ph.textContent='📄';
+      preview.appendChild(ph);
+    }
+  });
+  count.textContent=files.length+' file'+(files.length>1?'s':'')+' uploaded ✓';
+  count.style.display='block';
+  // update checklist
+  const zone=input.closest('.upload-zone').id;
+  const keyMap={'zone-aadhaar':'aadhaar','zone-pan':'pan','zone-bank':'bank','zone-gst':'gst','zone-outlet':'outlet'};
+  const key=keyMap[zone];
+  if(key){ state.uploads[key]=true; updateChecklist(); }
+  showToast('✅ '+files.length+' file'+(files.length>1?'s':'')+' uploaded');
+}
+
+function dragOver(e,id){ e.preventDefault(); document.getElementById(id).classList.add('dragover'); }
+function dragLeave(id){ document.getElementById(id).classList.remove('dragover'); }
+function dropFiles(e,zoneId,prevId,countId){
+  e.preventDefault();
+  dragLeave(zoneId);
+  const zone=document.getElementById(zoneId);
+  const input=zone.querySelector('input[type=file]');
+  const dt=new DataTransfer();
+  Array.from(e.dataTransfer.files).forEach(f=>dt.items.add(f));
+  input.files=dt.files;
+  handleUpload(input,prevId,countId);
+}
+
+// ── CHECKLIST ──
+function updateChecklist(){
+  const keys=['aadhaar','pan','bank','gst','outlet'];
+  keys.forEach(k=>{
+    const st=document.getElementById('st-'+k);
+    if(!st) return;
+    if(k==='outlet'){
+      st.textContent=state.uploads[k]?'Uploaded':'Post-verification';
+      st.className='badge '+(state.uploads[k]?'badge-green':'badge-gray');
+    } else {
+      st.textContent=state.uploads[k]?'Uploaded':'Pending';
+      st.className='badge '+(state.uploads[k]?'badge-green':'badge-amber');
+    }
+  });
+  const pin=document.getElementById('googlePin').value;
+  const stGeo=document.getElementById('st-geo');
+  if(pin){ stGeo.textContent='Pinned'; stGeo.className='badge badge-green'; }
+}
+
+// ── GOOGLE PIN ──
+function handlePinInput(){
+  const val=document.getElementById('googlePin').value.trim();
+  updateChecklist();
+  if(!val){ document.getElementById('pinPreview').style.display='none'; document.getElementById('pinVerified').style.display='none'; return; }
+  // detect coordinates
+  const coordMatch=val.match(/(-?\d+\.?\d*)[,\s]+(-?\d+\.?\d*)/);
+  // detect google maps url
+  const urlMatch=val.match(/(?:@|q=|place\/)(-?\d+\.?\d*)[,+](-?\d+\.?\d*)/);
+  let lat,lng;
+  if(urlMatch){ lat=urlMatch[1]; lng=urlMatch[2]; }
+  else if(coordMatch){ lat=coordMatch[1]; lng=coordMatch[2]; }
+  if(lat&&lng){
+    const src=`https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
+    document.getElementById('pinFrame').src=src;
+    document.getElementById('pinPreview').style.display='block';
+    document.getElementById('pinVerified').style.display='flex';
+  }
+}
+
+function openGoogleMaps(){ window.open('https://maps.google.com','_blank'); }
+
+// ── SYNC FIELD ──
+function syncField(id){ state.ownerName=document.getElementById(id).value; }
+
+// ── SCORING LOGIC ──
+function computeFactors(){
+  const margin=state.netMargin;
+  const qq=state.qqGrowth||parseFloat(document.getElementById('qqGrowth').value)||0;
+  const sales=state.monthlySales/100000; // in lakhs
+  const loc=document.getElementById('locationType').value;
+  const seats=parseFloat(document.getElementById('outletSeats').value)||0;
+  const cibil=state.cibil||parseFloat(document.getElementById('cibil').value)||0;
+
+  // Factor 1: Outlet margin
+  let s1=1;
+  if(margin>=30) s1=5; else if(margin>=25) s1=4; else if(margin>=20) s1=3; else if(margin>=15) s1=2;
+
+  // Factor 2: Q-Q growth
+  let s2=1;
+  if(qq>=20) s2=5; else if(qq>=15) s2=4; else if(qq>=10) s2=3; else if(qq>=5) s2=2;
+
+  // Factor 3: Sales volume
+  let s3=1;
+  if(sales>=10) s3=5; else if(sales>=7) s3=4; else if(sales>=5) s3=3; else if(sales>=3) s3=2;
+
+  // Factor 4: Location
+  const locScore={'Strong Captive Audience (Offices/Hospitals)':5,'High Street':4,'Captive Audience (Offices/Hospitals)':5,'Mall':4,'Residential Colony':3,'Main Road':2,'Others':1};
+  let s4=locScore[loc]||2;
+
+  // Factor 5: Ambience proxy (seats)
+  let s5=1;
+  if(seats>=40) s5=5; else if(seats>=30) s5=4; else if(seats>=20) s5=3; else if(seats>=10) s5=2;
+
+  // Factor 6: CIBIL
+  let s6=1;
+  if(cibil>=760) s6=5; else if(cibil>=730) s6=4; else if(cibil>=700) s6=3; else if(cibil>=650) s6=2;
+
+  return [
+    {label:'Outlet margin',    weight:0.30, score:s1, color:'#1a56db', detail:`Net margin ${margin||'—'}% → band score ${s1}/5`,    sub:'30%+ = 5 | 25–30% = 4 | 20–25% = 3 | 15–20% = 2'},
+    {label:'Q-Q sales growth', weight:0.30, score:s2, color:'#1a56db', detail:`Avg Q-Q growth ${qq||'—'}% → score ${s2}/5`,          sub:'20%+ = 5 | 15%+ = 4 | 10%+ = 3 | 5%+ = 2'},
+    {label:'Sales volume',     weight:0.20, score:s3, color:'#3b82f6', detail:`Monthly sales ₹${sales.toFixed(1)}L → score ${s3}/5`, sub:'₹10L+ = 5 | ₹7L+ = 4 | ₹5L+ = 3 | ₹3L+ = 2'},
+    {label:'Location potential',weight:0.10, score:s4, color:'#60a5fa', detail:`Location: ${loc||'—'} → score ${s4}/5`,              sub:'High Street / Mall = 4 | Main Road = 2'},
+    {label:'Ambience / seats', weight:0.05, score:s5, color:'#f5a623', detail:`${seats||'—'} seats → score ${s5}/5`,                 sub:'40+ = 5 | 30+ = 4 | 20+ = 3 | 10+ = 2'},
+    {label:'Owner CIBIL',      weight:0.05, score:s6, color:'#3b82f6', detail:`CIBIL ${cibil||'—'} → score ${s6}/5`,                 sub:'760+ = 5 | 730+ = 4 | 700+ = 3 | 650+ = 2'},
+  ];
+}
+
+function updateScoring(){
+  const factors=computeFactors();
+  const bars=document.getElementById('factor-bars');
+  const details=document.getElementById('factor-details');
+  if(!bars) return;
+  bars.innerHTML=''; details.innerHTML='';
+  let composite=0;
+  factors.forEach(f=>{
+    composite+=f.score*f.weight;
+    const pct=(f.score/5)*100;
+    bars.innerHTML+=`<div class="score-row"><div class="score-row-head"><span class="score-row-label">${f.label}</span><span class="score-row-val">${f.score}/5 <span style="color:var(--text-3);">(${(f.weight*100).toFixed(0)}%)</span></span></div><div class="score-track"><div class="score-fill" style="width:${pct}%;background:${f.color};"></div></div></div>`;
+    details.innerHTML+=`<div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);"><div style="font-size:12px;font-weight:500;margin-bottom:3px;color:var(--text);">${f.label} — <span style="color:${f.color};">${f.score}/5</span></div><div style="font-size:12px;color:var(--text-2);margin-bottom:2px;">${f.detail}</div><div style="font-size:11px;color:var(--text-3);">${f.sub}</div></div>`;
+  });
+  const compEl=document.getElementById('composite-val');
+  if(compEl) compEl.textContent=composite.toFixed(2);
+  let band='';
+  if(composite>=4) band='✅ Approved — up to 60% of monthly margin';
+  else if(composite>=3.5) band='✅ Approved — up to 40% of monthly margin';
+  else if(composite>=3) band='⚠️ Conditional — working capital, 6 months';
+  else band='❌ Below threshold — not eligible';
+  const bandEl=document.getElementById('composite-band');
+  if(bandEl) bandEl.textContent=band;
+  const ring=document.getElementById('score-ring-fill');
+  if(ring){
+    const offset=314-((composite/5)*314);
+    setTimeout(()=>{ring.style.strokeDashoffset=offset;},200);
+    ring.style.stroke=composite>=4?'#10b981':composite>=3?'#f5a623':'#ef4444';
+  }
+  renderDecision(composite);
+}
+
+function renderDecision(comp){
+  const container=document.getElementById('decision-hero-container');
+  if(!container) return;
+  let html='';
+  if(comp>=4){
+    html=`<div class="decision-hero decision-approved"><div style="font-size:40px;margin-bottom:10px;">✅</div><div class="decision-title">Approved</div><div class="decision-sub">Score ${comp.toFixed(2)} ≥ 4.0 — eligible for up to 60% of monthly margin as daily EMI over 24 months</div></div>`;
+  } else if(comp>=3.5){
+    html=`<div class="decision-hero decision-approved"><div style="font-size:40px;margin-bottom:10px;">✅</div><div class="decision-title">Approved (standard)</div><div class="decision-sub">Score ${comp.toFixed(2)} ≥ 3.5 — eligible for up to 40% of monthly margin as daily EMI over 24 months</div></div>`;
+  } else if(comp>=3){
+    html=`<div class="decision-hero decision-review"><div style="font-size:40px;margin-bottom:10px;">⚠️</div><div class="decision-title">Conditional approval</div><div class="decision-sub">Score ${comp.toFixed(2)} — working capital loan, up to 30% of margin, 6-month tenure only</div></div>`;
+  } else {
+    html=`<div class="decision-hero decision-reject"><div style="font-size:40px;margin-bottom:10px;">❌</div><div class="decision-title">Not eligible</div><div class="decision-sub">Score ${comp.toFixed(2)} < 3.0 — improve financials and re-apply after 90 days</div></div>`;
+  }
+  container.innerHTML=html;
+
+  // update loan amount & EMI
+  const loan=state.loanAmount||0;
+  const dAmt=document.getElementById('d-amount');
+  const dEmi=document.getElementById('d-emi');
+  if(dAmt) dAmt.textContent=loan?'₹'+formatINR(loan):'₹—';
+  if(dEmi && loan){
+    // 19% p.a., 24 months daily EMI
+    const monthlyRate=0.19/12;
+    const months=24;
+    const monthlyEmi=loan*(monthlyRate*Math.pow(1+monthlyRate,months))/(Math.pow(1+monthlyRate,months)-1);
+    const dailyEmi=Math.round(monthlyEmi/30);
+    dEmi.textContent='₹'+dailyEmi.toLocaleString('en-IN');
+  }
+}
+
+// ── SUBMIT APPLICATION ──
+function submitApplication(){
+  const name=document.getElementById('ownerName').value.trim();
+  const sales=document.getElementById('monthlySales').value;
+  const margin=document.getElementById('netMargin').value;
+  const loan=document.getElementById('loanAmount').value;
+  const addr=document.getElementById('outletAddress').value.trim();
+
+  if(!name){ showToast('⚠️ Please enter owner name'); document.getElementById('ownerName').focus(); return; }
+  if(!sales){ showToast('⚠️ Please enter monthly sales'); document.getElementById('monthlySales').focus(); return; }
+  if(!margin){ showToast('⚠️ Please enter net margin'); document.getElementById('netMargin').focus(); return; }
+  if(!loan){ showToast('⚠️ Please enter loan amount'); document.getElementById('loanAmount').focus(); return; }
+  if(!addr){ showToast('⚠️ Please enter outlet address'); document.getElementById('outletAddress').focus(); return; }
+
+  updateScoring();
+  showToast('✅ Application submitted! Scoring complete.');
+  setTimeout(()=>showTab('scoring'),600);
+}
+
+// ── ACCORDION ──
+function toggleAcc(el){
+  const body=el.nextElementSibling;
+  const chevron=el.querySelector('.acc-chevron');
+  const isOpen=body.classList.contains('open');
+  body.classList.toggle('open',!isOpen);
+  chevron.classList.toggle('open',!isOpen);
+}
+
+// ── INIT ──
+updateScoring();
 </script>
 </body>
 </html>
